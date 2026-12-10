@@ -113,11 +113,11 @@ async function refreshBusinessVerification(){
  return data.status;
 }
 $('verifyBusinessBtn').addEventListener('click',async()=>{
- const btn=$('verifyBusinessBtn'),displayName=$('displayName').value.trim(),city=$('city').value.trim(),entityType=$('profileType').value,registryReference=$('registryReference').value.trim(),oib=$('businessOib').value.replace(/\\D/g,''),file=$('businessDocument').files[0];
+ const btn=$('verifyBusinessBtn'),displayName=$('displayName').value.trim(),city=$('city').value.trim(),entityType=$('profileType').value,registryReference=$('registryReference').value.trim(),oib=$('businessOib').value.replace(/\D/g,''),file=$('businessDocument').files[0];
  const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
  if(!session){show('verificationStatus','Prvo se prijavi.','bad');return;}
  if(displayName.length<2||city.length<2){show('verificationStatus','Upiši naziv obrta ili tvrtke i mjesto.','bad');return;}
- if(!/^\\d{11}$/.test(oib)){show('verificationStatus','OIB mora sadržavati točno 11 znamenki.','bad');return;}
+ if(!/^\d{11}$/.test(oib)){show('verificationStatus','OIB mora sadržavati točno 11 znamenki.','bad');return;}
  if(!file){show('verificationStatus','Odaberi dokument o registraciji obrta ili tvrtke.','bad');return;}
  const allowed=['application/pdf','image/jpeg','image/png'];
  if(!allowed.includes(file.type)||file.size>10*1024*1024){show('verificationStatus','Dokument mora biti PDF, JPG ili PNG i ne smije biti veći od 10 MB.','bad');return;}
