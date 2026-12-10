@@ -183,7 +183,7 @@ $('loginBtn').addEventListener('click',async()=>{
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
   if(error){const m=(error.message||'').toLowerCase();show('authStatus',m.includes('invalid login credentials')?'E-mail ili lozinka nisu točni. Ako račun još nije potvrđen, pošalji novu potvrdu e-maila ili zatraži novu lozinku.':'Prijava nije uspjela: '+error.message,'bad');}
-  else{show('authStatus','Uspješno si prijavljen.','good');applySession(data.session);}
+  else{show('authStatus','Uspješno si prijavljen.','good');applySession(data.session);await refreshBusinessVerification();await loadAdminPanel();}
  }catch(err){console.error('Prijava:',err);show('authStatus','Ne mogu dovršiti prijavu: '+(err.message||'Provjeri vezu i pokušaj ponovno.'),'bad');}
  finally{btn.disabled=false;}
 });
@@ -200,8 +200,8 @@ async function loadAdminPanel(){
  const {data:rows,error}=await db.from('business_verifications').select('id,owner_id,business_name,entity_type,city,registry_reference,status,submitted_at,review_note').order('submitted_at',{ascending:false}).limit(100);
  if(error){show('adminStatus','Ne mogu učitati zahtjeve: '+error.message,'bad');return;}
  hide('adminStatus');
- if(!rows?.length){root.innerHTML='<div class="empty">Još nema zahtjeva za provjeru.</div>';return;}
- root.innerHTML=rows.map(row=>'<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status)+'</div><p>Podatak za provjeru: '+esc(row.registry_reference||'nije naveden')+'</p><p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':'')+'</article>').join('');
+ if(!rows?.length){root.innerHTML='<div class="empty">Još nema zahtjeva za provjeru.</div>';}
+ else {root.innerHTML=rows.map(row=>'<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status)+'</div><p>Podatak za provjeru: '+esc(row.registry_reference||'nije naveden')+'</p><p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':'')+'</article>').join('');}
  const adsRoot=$('adminListings');
  const {data:ads,error:adsError}=await db.from('service_listings').select('id,title,description,city,price_from,created_at,owner_id').eq('status','pending').order('created_at',{ascending:false}).limit(100);
  if(adsError){adsRoot.innerHTML='<div class="empty">Ne mogu učitati oglase: '+esc(adsError.message)+'</div>';return;}
