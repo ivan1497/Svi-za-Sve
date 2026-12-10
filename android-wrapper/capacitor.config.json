@@ -1,0 +1,10 @@
+{
+  "appId": "hr.svizasve.app",
+  "appName": "SVI ZA SVE",
+  "webDir": "www",
+  "server": {
+    "url": "https://playful-elf-df2163.netlify.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
