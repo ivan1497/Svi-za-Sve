@@ -48,7 +48,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <div class="field wide"><label for="postDescription">Opis ponude ili potražnje</label><textarea id="postDescription" maxlength="1200" required placeholder="Opiši što nudiš ili tražiš…"></textarea></div>
 <div class="field"><label for="postPrice">Cijena od u € (nije obavezno)</label><input id="postPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Npr. 25,00"></div>
 <div class="wide"><button class="btn" id="publishBtn" type="submit">Pošalji oglas</button></div></form><div id="postStatus" class="status hidden" role="status" aria-live="polite"></div></section>
-<section class="panel hidden" id="adminPanel"><div class="sectionhead"><h2>Administracija SVI ZA SVE</h2><span class="muted">Samo vlasnički račun</span></div><p>Pregled zahtjeva za provjeru obrta i tvrtki. Provjeri podatke prije odluke.</p><div id="adminStatus" class="status hidden" role="status" aria-live="polite"></div><div id="adminRequests"><div class="empty">Učitavam zahtjeve…</div></div></section>
+<section class="panel hidden" id="adminPanel"><div class="sectionhead"><h2>Administracija SVI ZA SVE</h2><span class="muted">Samo vlasnički račun</span></div><p>Pregled zahtjeva za provjeru obrta i tvrtki. Provjeri podatke prije odluke.</p><div id="adminStatus" class="status hidden" role="status" aria-live="polite"></div><div id="adminRequests"><div class="empty">Učitavam zahtjeve…</div></div><div class="rule"></div><h3>Oglasi koji čekaju odobrenje</h3><div id="adminListings"><div class="empty">Učitavam oglase…</div></div></section>
 <section class="panel" id="kako"><h2>Kako funkcionira SVI ZA SVE</h2><p>Pronađi ponudu, kontaktiraj ponuditelja i dogovori kupnju ili uslugu izravno. Platforma ne obrađuje plaćanja.</p><div class="rule"></div><b>Naša pravila</b><ul><li>Oglasi su namijenjeni registriranim obrtima i tvrtkama; prije javnog pokretanja mora se uključiti stvarna provjera poslovnih subjekata.</li><li>Osnovno korištenje platforme zamišljeno je kao besplatno.</li><li>Dogovor i plaćanje odvijaju se izravno između korisnika i ponuditelja.</li><li>Sumnjive oglase treba prijaviti prije suradnje.</li></ul><p class="note">Ovo je testna verzija. Prije javnog pokretanja potrebno je dovršiti provjeru poslovnih računa, moderiranje oglasa, prijavu zloupotreba i pravne dokumente.</p></section>
 </main><footer class="footer"><b>SVI ZA SVE</b><br>Sve povezano. Sve na jednom mjestu.<br>Testna verzija platforme</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -84,7 +84,7 @@ async function loadCategories(){
 function renderListings(rows){const root=$('listingResults');if(!rows?.length){root.innerHTML='<div class="empty">Još nema oglasa. Budi među prvima koji će predstaviti svoju ponudu.</div>';return;}root.innerHTML=rows.map(row=>{const category=categories.find(c=>String(c.id)===String(row.category_id));const cat=category?(category.name??category.title??category.label??'') : '';return `<article class="listing"><h3>${esc(row.title||'Oglas')}</h3><div class="listingmeta">${esc(cat)} · ${esc(row.city||'')}</div><p>${esc(row.description||'')}</p>${row.price_from!==null&&row.price_from!==undefined?`<b>Od ${esc(row.price_from)} €</b>`:''}</article>`;}).join('');}
 async function searchListings(){
  const q=$('searchInput').value.trim().replace(/[,%()]/g,' ').replace(/\s+/g,' ');
- let req=db.from('service_listings').select('*').limit(30);
+ let req=db.from('service_listings').select('*').eq('status','published').limit(30);
  if(q)req=req.or(`title.ilike.%${q}%,description.ilike.%${q}%,city.ilike.%${q}%`);
  try{
   const {data,error}=await req;
@@ -202,6 +202,11 @@ async function loadAdminPanel(){
  hide('adminStatus');
  if(!rows?.length){root.innerHTML='<div class="empty">Još nema zahtjeva za provjeru.</div>';return;}
  root.innerHTML=rows.map(row=>'<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status)+'</div><p>Podatak za provjeru: '+esc(row.registry_reference||'nije naveden')+'</p><p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':'')+'</article>').join('');
+ const adsRoot=$('adminListings');
+ const {data:ads,error:adsError}=await db.from('service_listings').select('id,title,description,city,price_from,created_at,owner_id').eq('status','pending').order('created_at',{ascending:false}).limit(100);
+ if(adsError){adsRoot.innerHTML='<div class="empty">Ne mogu učitati oglase: '+esc(adsError.message)+'</div>';return;}
+ if(!ads?.length){adsRoot.innerHTML='<div class="empty">Trenutačno nema oglasa na čekanju.</div>';return;}
+ adsRoot.innerHTML=ads.map(ad=>'<article class="listing"><h3>'+esc(ad.title)+'</h3><div class="listingmeta">'+esc(ad.city)+' · '+esc(ad.price_from===null?'Cijena nije navedena':'Od '+ad.price_from+' €')+'</div><p>'+esc(ad.description||'')+'</p><div class="listingmeta">Zaprimljeno: '+esc(new Date(ad.created_at).toLocaleString('hr-HR'))+'</div><div class="actions"><button class="btn" data-ad-review="published" data-id="'+esc(ad.id)+'">Odobri oglas</button><button class="btn light" data-ad-review="rejected" data-id="'+esc(ad.id)+'">Odbij oglas</button></div></article>').join('');
 }
 $('adminRequests').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-review]');if(!btn)return;
@@ -216,6 +221,21 @@ $('adminRequests').addEventListener('click',async e=>{
  show('adminStatus',decision==='approved'?'Poslovni račun je odobren.':'Zahtjev je odbijen.', 'good');
  await loadAdminPanel();
  await refreshBusinessVerification();
+});
+
+$('adminListings').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-ad-review]');if(!btn)return;
+ const decision=btn.dataset.adReview,id=btn.dataset.id;
+ if(!['published','rejected'].includes(decision)||!id)return;
+ if(!confirm(decision==='published'?'Odobriti ovaj oglas i učiniti ga javno vidljivim?':'Odbiti ovaj oglas?'))return;
+ btn.disabled=true;
+ const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
+ if(!session){show('adminStatus','Prijava je istekla. Prijavi se ponovno.','bad');btn.disabled=false;return;}
+ const {error}=await db.from('service_listings').update({status:decision}).eq('id',id).eq('status','pending');
+ if(error){show('adminStatus','Odluka nije spremljena: '+error.message,'bad');btn.disabled=false;return;}
+ show('adminStatus',decision==='published'?'Oglas je odobren i sada je javno vidljiv.':'Oglas je odbijen.','good');
+ await loadAdminPanel();
+ await searchListings();
 });
 
 db.auth.onAuthStateChange((event,session)=>{applySession(session);if(event==='PASSWORD_RECOVERY'){$('recoveryPanel').classList.remove('hidden');show('authStatus','Poveznica za oporavak je prepoznata. Upiši novu lozinku i spremi je.','good');scrollToAccount();}});
