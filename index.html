@@ -48,6 +48,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <div class="field wide"><label for="postDescription">Opis ponude ili potražnje</label><textarea id="postDescription" maxlength="1200" required placeholder="Opiši što nudiš ili tražiš…"></textarea></div>
 <div class="field"><label for="postPrice">Cijena od u € (nije obavezno)</label><input id="postPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Npr. 25,00"></div>
 <div class="wide"><button class="btn" id="publishBtn" type="submit">Pošalji oglas</button></div></form><div id="postStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<section class="panel hidden" id="adminPanel"><div class="sectionhead"><h2>Administracija SVI ZA SVE</h2><span class="muted">Samo vlasnički račun</span></div><p>Pregled zahtjeva za provjeru obrta i tvrtki. Provjeri podatke prije odluke.</p><div id="adminStatus" class="status hidden" role="status" aria-live="polite"></div><div id="adminRequests"><div class="empty">Učitavam zahtjeve…</div></div></section>
 <section class="panel" id="kako"><h2>Kako funkcionira SVI ZA SVE</h2><p>Pronađi ponudu, kontaktiraj ponuditelja i dogovori kupnju ili uslugu izravno. Platforma ne obrađuje plaćanja.</p><div class="rule"></div><b>Naša pravila</b><ul><li>Oglasi su namijenjeni registriranim obrtima i tvrtkama; prije javnog pokretanja mora se uključiti stvarna provjera poslovnih subjekata.</li><li>Osnovno korištenje platforme zamišljeno je kao besplatno.</li><li>Dogovor i plaćanje odvijaju se izravno između korisnika i ponuditelja.</li><li>Sumnjive oglase treba prijaviti prije suradnje.</li></ul><p class="note">Ovo je testna verzija. Prije javnog pokretanja potrebno je dovršiti provjeru poslovnih računa, moderiranje oglasa, prijavu zloupotreba i pravne dokumente.</p></section>
 </main><footer class="footer"><b>SVI ZA SVE</b><br>Sve povezano. Sve na jednom mjestu.<br>Testna verzija platforme</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -187,6 +188,36 @@ $('loginBtn').addEventListener('click',async()=>{
  finally{btn.disabled=false;}
 });
 $('logoutBtn').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error)show('authStatus','Odjava nije uspjela: '+error.message,'bad');else{show('authStatus','Odjavljen si.','good');await refreshAuth();}});
+
+async function loadAdminPanel(){
+ const panel=$('adminPanel');if(!panel)return;
+ const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
+ if(!session){panel.classList.add('hidden');return;}
+ const {data:isAdmin,error:adminError}=await db.rpc('is_admin');
+ if(adminError||isAdmin!==true){panel.classList.add('hidden');return;}
+ panel.classList.remove('hidden');
+ const root=$('adminRequests');root.innerHTML='<div class="empty">Učitavam zahtjeve…</div>';
+ const {data:rows,error}=await db.from('business_verifications').select('id,owner_id,business_name,entity_type,city,registry_reference,status,submitted_at,review_note').order('submitted_at',{ascending:false}).limit(100);
+ if(error){show('adminStatus','Ne mogu učitati zahtjeve: '+error.message,'bad');return;}
+ hide('adminStatus');
+ if(!rows?.length){root.innerHTML='<div class="empty">Još nema zahtjeva za provjeru.</div>';return;}
+ root.innerHTML=rows.map(row=>'<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status)+'</div><p>Podatak za provjeru: '+esc(row.registry_reference||'nije naveden')+'</p><p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':'')+'</article>').join('');
+}
+$('adminRequests').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-review]');if(!btn)return;
+ const decision=btn.dataset.review,id=btn.dataset.id;
+ if(!['approved','rejected'].includes(decision)||!id)return;
+ if(!confirm(decision==='approved'?'Potvrđuješ li da si provjerio obrt/tvrtku i želiš odobriti račun?':'Želiš li odbiti ovaj zahtjev?'))return;
+ btn.disabled=true;
+ const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
+ if(!session){show('adminStatus','Prijava je istekla. Prijavi se ponovno.','bad');btn.disabled=false;return;}
+ const {error}=await db.from('business_verifications').update({status:decision,reviewed_at:new Date().toISOString(),reviewed_by:session.user.id,review_note:decision==='rejected'?'Zahtjev nije odobren nakon pregleda.':null}).eq('id',id).eq('status','pending');
+ if(error){show('adminStatus','Odluka nije spremljena: '+error.message,'bad');btn.disabled=false;return;}
+ show('adminStatus',decision==='approved'?'Poslovni račun je odobren.':'Zahtjev je odbijen.', 'good');
+ await loadAdminPanel();
+ await refreshBusinessVerification();
+});
+
 db.auth.onAuthStateChange((event,session)=>{applySession(session);if(event==='PASSWORD_RECOVERY'){$('recoveryPanel').classList.remove('hidden');show('authStatus','Poveznica za oporavak je prepoznata. Upiši novu lozinku i spremi je.','good');scrollToAccount();}});
 $('postForm').addEventListener('submit',async e=>{
  e.preventDefault();const publish=$('publishBtn');publish.disabled=true;
@@ -208,7 +239,7 @@ $('postForm').addEventListener('submit',async e=>{
  }catch(err){console.error('Objava oglasa:',err);show('postStatus','Ne mogu objaviti oglas: '+(err.message||'Pokušaj ponovno.'),'bad');}
  finally{publish.disabled=false;}
 });
-(async()=>{await loadCategories();const session=await refreshAuth();if(session)await refreshBusinessVerification();await searchListings();})();
+(async()=>{await loadCategories();const session=await refreshAuth();if(session){await refreshBusinessVerification();await loadAdminPanel();}await searchListings();})();
 })();
 </script>
 </body>
