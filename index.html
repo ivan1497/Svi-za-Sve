@@ -255,7 +255,7 @@ $('postForm').addEventListener('submit',async e=>{
   show('postStatus','Spremam oglas…');
   const {error}=await db.from('service_listings').insert(record);
   if(error){show('postStatus','Oglas nije spremljen: '+error.message,'bad');return;}
-  show('postStatus','Oglas je uspješno poslan.','good');$('postForm').reset();await searchListings();
+  show('postStatus','Oglas je poslan i čeka odobrenje administratora. Bit će javno vidljiv tek nakon odobrenja.','good');$('postForm').reset();await searchListings();
  }catch(err){console.error('Objava oglasa:',err);show('postStatus','Ne mogu objaviti oglas: '+(err.message||'Pokušaj ponovno.'),'bad');}
  finally{publish.disabled=false;}
 });
