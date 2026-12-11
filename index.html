@@ -105,11 +105,13 @@ async function refreshAuth(){const {data,error}=await db.auth.getSession();if(er
 async function refreshBusinessVerification(){
  const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
  if(!session){hide('verificationStatus');return null;}
- const {data,error}=await db.from('business_verifications').select('status,review_note,submitted_at,oib,document_name').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
+ const {data,error}=await db.from('business_verifications').select('status,review_note,submitted_at,oib,document_name,document_path').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
  if(error){show('verificationStatus','Ne mogu provjeriti status zahtjeva: '+error.message,'bad');return null;}
- if(!data){show('verificationStatus','Poslovni račun još nije poslan na provjeru.');return null;}
- if(data.status==='approved')show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati oglase.','good');
- else if(data.status==='pending')show('verificationStatus','Zahtjev je zaprimljen i čeka pregled administratora. Objavljivanje će biti omogućeno nakon odobrenja.');
+ if(!data){show('verificationStatus','Poslovni račun još nije poslan na provjeru.','bad');return null;}
+ const complete=/^\\d{11}$/.test(data.oib||'')&&!!data.document_path;
+ if(data.status==='approved'&&complete)show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati oglase.','good');
+ else if(data.status==='pending'&&complete)show('verificationStatus','Potpun zahtjev je zaprimljen i čeka pregled administratora.','good');
+ else if(data.status==='pending'||data.status==='approved')show('verificationStatus','Zahtjev je nepotpun: nedostaje ispravan OIB ili dokument registracije. Upiši OIB i priloži dokument pa ponovno pošalji zahtjev.','bad');
  else show('verificationStatus','Zahtjev nije odobren.'+(data.review_note?' Napomena: '+data.review_note:'' )+' Možeš poslati novi zahtjev nakon ispravka podataka.','bad');
  return data.status;
 }
