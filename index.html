@@ -115,15 +115,18 @@ async function refreshBusinessVerification(){
 }
 $('verifyBusinessBtn').addEventListener('click',async()=>{
  const btn=$('verifyBusinessBtn'),displayName=$('displayName').value.trim(),city=$('city').value.trim(),entityType=$('profileType').value,registryReference=$('registryReference').value.trim(),oib=$('businessOib').value.replace(/\D/g,''),file=$('businessDocument').files[0];
- const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
- if(!session){show('verificationStatus','Prvo se prijavi.','bad');return;}
  if(displayName.length<2||city.length<2){show('verificationStatus','Upiši naziv obrta ili tvrtke i mjesto.','bad');return;}
  if(!/^\d{11}$/.test(oib)){show('verificationStatus','OIB mora sadržavati točno 11 znamenki.','bad');return;}
  if(!file){show('verificationStatus','Odaberi dokument o registraciji obrta ili tvrtke.','bad');return;}
  const allowed=['application/pdf','image/jpeg','image/png'];
  if(!allowed.includes(file.type)||file.size>10*1024*1024){show('verificationStatus','Dokument mora biti PDF, JPG ili PNG i ne smije biti veći od 10 MB.','bad');return;}
- btn.disabled=true;show('verificationStatus','Šaljem dokument i zahtjev za provjeru…');
+ btn.disabled=true;show('verificationStatus','Provjeravam prijavu…');
  try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  const session=sessionData?.session;
+  if(!session){show('verificationStatus','Sesija je istekla. Prijavi se ponovno pa pošalji zahtjev.','bad');return;}
+  show('verificationStatus','Šaljem dokument i zahtjev za provjeru…');
   const {data:existing,error:existingError}=await db.from('business_verifications').select('status,oib,document_path').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
   if(existingError)throw existingError;
   const complete=!!existing&&/^\d{11}$/.test(existing.oib||'')&&!!existing.document_path;
