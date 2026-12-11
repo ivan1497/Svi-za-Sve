@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "SVI ZA SVE",
+  "short_name": "SVI ZA SVE",
+  "description": "Građevinski materijal, majstori, strojevi, trgovine i prijevoz na jednom mjestu.",
+  "lang": "hr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f4ee",
+  "theme_color": "#123c32",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
