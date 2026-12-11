@@ -40,6 +40,21 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <button class="cat" data-search="Ostalo"><span class="emoji">🤝</span><b>Ostalo</b><small>Ostale ponude i potražnja</small></button>
 </div></div></details>
 </section>
+
+<section class="panel" id="subcontractors">
+<details class="section-details" open>
+<summary><span>🤝 Tražim podizvođača</span><span class="muted section-hint">Poveži se s izvođačima i pronađi suradnike</span></summary>
+<div class="section-content">
+<p>Izvođači radova mogu pronaći podizvođače, a podizvođači predstaviti svoje usluge. Objave su namijenjene registriranim i odobrenim poslovnim subjektima.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+<article class="cat" style="min-height:0"><span class="emoji">🔎</span><b>Tražim podizvođača</b><small>Objavi vrstu radova, lokaciju gradilišta, opseg posla i rok.</small><div style="margin-top:14px"><button class="btn dark" type="button" data-subcontract-action="request">Objavi potražnju</button></div></article>
+<article class="cat" style="min-height:0"><span class="emoji">🧰</span><b>Nudim usluge kao podizvođač</b><small>Predstavi svoje radove, područje djelovanja i dostupnost.</small><div style="margin-top:14px"><button class="btn" type="button" data-subcontract-action="offer">Predstavi usluge</button></div></article>
+</div>
+<p class="note">Za sada se koristi postojeći obrazac platforme: u opisu navedi opseg posla i rok. Potražnje i ponude prolaze kroz postojeće mogućnosti objave i provjere poslovnog računa.</p>
+</div>
+</details>
+</section>
+
 <section class="panel" id="oglasi">
 <details class="section-details" open><summary><span>Najnoviji oglasi</span><span class="muted section-hint">Ponude provjerenih poslovnih subjekata</span></summary><div class="section-content"><div id="listingResults"><div class="empty">Učitavam oglase…</div></div><div id="listingStatus" class="muted" aria-live="polite"></div></div></details>
 </section>
@@ -572,6 +587,21 @@ $('requestForm').addEventListener('submit',async e=>{
   });
 })();
 </script>
+
+<script>
+document.querySelectorAll('[data-subcontract-action]').forEach(button => {
+  button.addEventListener('click', () => {
+    const action = button.dataset.subcontractAction;
+    const target = document.getElementById(action === 'request' ? 'requestPanel' : 'postPanel');
+    if (!target) return;
+    target.classList.remove('hidden');
+    const details = target.querySelector('details');
+    if (details) details.open = true;
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+</script>
+
 </body>
 <!-- Netlify rebuild trigger; no visual changes. -->
 </html>
