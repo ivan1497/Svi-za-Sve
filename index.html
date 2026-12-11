@@ -285,6 +285,23 @@ function base64UrlToUint8Array(value){
  for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
  return output;
 }
+async function refreshAdminAlertButtonState(){
+ const button=$('enableAdminAlerts');if(!button)return;
+ try{
+  const permission=('Notification'in window)?Notification.permission:'default';
+  const registration=('serviceWorker'in navigator)?await navigator.serviceWorker.ready:null;
+  const subscription=registration&&registration.pushManager?await registration.pushManager.getSubscription():null;
+  const saved=localStorage.getItem('svisve_admin_alerts_enabled')==='true';
+  if(permission==='granted'&&subscription){
+   button.textContent='Zvučna i push upozorenja uključena';
+   button.title='Push obavijesti su zapamćene na ovom uređaju.';
+  }else if(saved&&permission==='granted'){
+   button.textContent='Ponovno poveži push obavijesti';
+  }else{
+   button.textContent='Uključi zvučna upozorenja';
+  }
+ }catch(err){console.warn('Provjera spremljenih upozorenja:',err);}
+}
 async function enableAdminPushNotifications(){
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Ovaj preglednik ne podržava push obavijesti.');
  if(Notification.permission!=='granted')throw new Error('Dopusti obavijesti za SVI ZA SVE u postavkama preglednika.');
@@ -316,8 +333,9 @@ $('enableAdminAlerts').addEventListener('click',async()=>{
   if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission();
   let pushEnabled=false,pushMessage='';
   try{await enableAdminPushNotifications();pushEnabled=true;}catch(pushError){pushMessage=pushError.message||'Push obavijesti nisu uključene.';console.warn('Push obavijesti:',pushError);}
+  if(pushEnabled)localStorage.setItem('svisve_admin_alerts_enabled','true');
   button.textContent=pushEnabled?'Zvučna i push upozorenja uključena':(adminAlertSoundEnabled?'Zvučna upozorenja uključena':'Dopusti obavijesti u pregledniku');
-  if(pushEnabled)show('adminStatus','Zvučno upozorenje i push obavijesti su uključeni. Novi zahtjev može stići i kada zatvoriš stranicu, ako Android dopušta obavijesti.','good');
+  if(pushEnabled)show('adminStatus','Push obavijesti su zapamćene na ovom uređaju. Ne moraš ih ponovno uključivati pri svakom ulasku. Zvuk se može aktivirati nakon dodira stranice.','good');
   else show('adminStatus',(adminAlertSoundEnabled?'Zvuk radi dok je stranica otvorena. ':'')+pushMessage,'bad');
  }catch(err){show('adminStatus','Ne mogu uključiti upozorenja: '+(err.message||'Provjeri dozvole preglednika.'),'bad');}
  finally{button.disabled=false;}
@@ -352,6 +370,7 @@ async function loadAdminPanel(){
  const {data:isAdmin,error:adminError}=await db.rpc('is_admin');
  if(adminError||isAdmin!==true){panel.classList.add('hidden');return;}
  panel.classList.remove('hidden');
+ await refreshAdminAlertButtonState();
  const root=$('adminRequests');root.innerHTML='<div class="empty">Učitavam zahtjeve…</div>';
  const {data:rows,error}=await db.from('business_verifications').select('id,owner_id,business_name,entity_type,city,registry_reference,oib,document_path,document_name,status,submitted_at,review_note').order('submitted_at',{ascending:false}).limit(100);
  if(error){show('adminStatus','Ne mogu učitati zahtjeve: '+error.message,'bad');return;}
