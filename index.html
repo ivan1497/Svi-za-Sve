@@ -66,6 +66,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 'use strict';
 const SUPABASE_URL='https://vrreanipqexczgqgllxe.supabase.co';
 const SUPABASE_KEY='sb_publishable_RqCp_a3VluWTCOSSX-9KlA_cfhkDd3j';
+const VAPID_PUBLIC_KEY='BKUvF0tltpijbS6yN8HXkxybeCDCXyBq77vKlFMWqzP-v2CMZhWXuibwuFVH7q8Z8uDqZ2LyxzPQWWIioyR4Jl0';
 const $=id=>document.getElementById(id);
 const show=(id,msg,type='')=>{const el=$(id);el.textContent=msg;el.className='status'+(type?' '+type:'');};
 const hide=id=>$(id).classList.add('hidden');
@@ -261,14 +262,49 @@ function playAdminAlert(){
  if(!adminAlertSoundEnabled||!adminAlertAudio)return;
  try{const ctx=adminAlertAudio,osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(880,ctx.currentTime);osc.frequency.setValueAtTime(660,ctx.currentTime+0.16);gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.025);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.42);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.44);}catch(err){console.warn('Zvuk upozorenja nije dostupan:',err);}
 }
+function base64UrlToUint8Array(value){
+ const padding='='.repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(base64),output=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+ return output;
+}
+async function enableAdminPushNotifications(){
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Ovaj preglednik ne podržava push obavijesti.');
+ if(Notification.permission!=='granted')throw new Error('Dopusti obavijesti za SVI ZA SVE u postavkama preglednika.');
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ const session=sessionData?.session;
+ if(!session)throw new Error('Prijavi se kao administrator prije uključivanja obavijesti.');
+ const registration=await navigator.serviceWorker.ready;
+ let subscription=await registration.pushManager.getSubscription();
+ if(!subscription){
+  subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:base64UrlToUint8Array(VAPID_PUBLIC_KEY)});
+ }
+ const serialized=subscription.toJSON();
+ if(!serialized.keys?.p256dh||!serialized.keys?.auth)throw new Error('Preglednik nije vratio sigurnosne ključeve za push.');
+ const {error}=await db.from('admin_push_subscriptions').upsert({
+  owner_id:session.user.id,
+  endpoint:subscription.endpoint,
+  p256dh:serialized.keys.p256dh,
+  auth:serialized.keys.auth
+ },{onConflict:'endpoint'});
+ if(error)throw error;
+ return true;
+}
 $('enableAdminAlerts').addEventListener('click',async()=>{
+ const button=$('enableAdminAlerts');button.disabled=true;
  try{
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(AudioContextClass){adminAlertAudio=adminAlertAudio||new AudioContextClass();if(adminAlertAudio.state==='suspended')await adminAlertAudio.resume();adminAlertSoundEnabled=true;playAdminAlert();}
   if('Notification'in window&&Notification.permission==='default')await Notification.requestPermission();
-  $('enableAdminAlerts').textContent=adminAlertSoundEnabled?'Zvučna upozorenja uključena':'Dopusti obavijesti u pregledniku';
-  show('adminStatus',adminAlertSoundEnabled?'Zvučno upozorenje je uključeno. Nova pristigla provjera oglasit će se dok je stranica otvorena.':'Preglednik ne dopušta zvuk. Provjeri dozvole preglednika.','good');
+  let pushEnabled=false,pushMessage='';
+  try{await enableAdminPushNotifications();pushEnabled=true;}catch(pushError){pushMessage=pushError.message||'Push obavijesti nisu uključene.';console.warn('Push obavijesti:',pushError);}
+  button.textContent=pushEnabled?'Zvučna i push upozorenja uključena':(adminAlertSoundEnabled?'Zvučna upozorenja uključena':'Dopusti obavijesti u pregledniku');
+  if(pushEnabled)show('adminStatus','Zvučno upozorenje i push obavijesti su uključeni. Novi zahtjev može stići i kada zatvoriš stranicu, ako Android dopušta obavijesti.','good');
+  else show('adminStatus',(adminAlertSoundEnabled?'Zvuk radi dok je stranica otvorena. ':'')+pushMessage,'bad');
  }catch(err){show('adminStatus','Ne mogu uključiti upozorenja: '+(err.message||'Provjeri dozvole preglednika.'),'bad');}
+ finally{button.disabled=false;}
 });
 async function pollAdminNotifications(){
  try{
