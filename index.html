@@ -37,7 +37,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <button class="cat" data-search="Poslovi"><span class="emoji">💼</span><b>Poslovi</b><small>Tražim ili nudim posao</small></button>
 <button class="cat" data-search="Ostalo"><span class="emoji">🤝</span><b>Ostalo</b><small>Ostale ponude i potražnja</small></button>
 </div></section>
-<section class="panel" id="oglasi"><div class="sectionhead"><h2>Najnoviji oglasi</h2><span class="muted">Ponude registriranih obrta i tvrtki</span></div><div id="listingResults"><div class="empty">Učitavam oglase…</div></div><div id="listingStatus" class="muted" aria-live="polite"></div></section>
+<section class="panel" id="oglasi"><div class="sectionhead"><h2>Najnoviji oglasi</h2><span class="muted">Ponude provjerenih poslovnih subjekata</span></div><div id="listingResults"><div class="empty">Učitavam oglase…</div></div><div id="listingStatus" class="muted" aria-live="polite"></div></section>
 <section class="panel" id="account"><h2>Korisnički račun</h2><p>Privatne osobe mogu tražiti majstora i uslugu. Ponude objavljuju provjereni obrti i tvrtke: obrt, j.d.o.o., d.o.o. i d.d.</p><div class="formgrid">
 <div class="field"><label for="displayName">Ime i prezime / naziv poslovnog subjekta</label><input id="displayName" autocomplete="organization" placeholder="Upiši ime ili naziv obrta/tvrtke"></div>
 <div class="field"><label for="profileType">Vrsta računa</label><select id="profileType"><option value="privatna_osoba">Privatna osoba – tražim uslugu</option><option value="obrt">Obrt</option><option value="j.d.o.o.">j.d.o.o.</option><option value="d.o.o.">d.o.o.</option><option value="d.d.">d.d.</option><option value="tvrtka">Drugi poslovni subjekt</option></select></div>
@@ -131,7 +131,7 @@ async function refreshBusinessVerification(){
  if(error){show('verificationStatus','Ne mogu provjeriti status zahtjeva: '+error.message,'bad');return null;}
  if(!data){hide('verificationStatus');$('verifyBusinessBtn').textContent='Pošalji dokumente na provjeru';$('providerPanel').classList.add('hidden');$('verifyBusinessBtn').classList.toggle('hidden',$('profileType').value==='privatna_osoba');return null;}
  $('displayName').value=data.business_name||$('displayName').value;
- $('profileType').value=data.entity_type||$('profileType').value;
+ $('profileType').value=data.entity_type||$('profileType').value;syncAccountMode();
  $('city').value=data.city||$('city').value;
  $('registryReference').value=data.registry_reference||'';
  $('businessOib').value=data.oib||'';
