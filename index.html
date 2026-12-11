@@ -23,7 +23,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <body>
 <header><div class="wrap">
   <div class="nav"><a class="brand" href="#vrh" aria-label="SVI ZA SVE početna">SVI ZA <span>SVE</span></a><nav class="navlinks"><a href="#kategorije">Kategorije</a><a href="#oglasi">Oglasi</a><a href="#kako">Kako funkcionira</a></nav><button class="btn hidden" id="installAppBtn" type="button">Instaliraj aplikaciju</button><button class="btn" id="navAccount">Prijava / račun</button></div>
-  <section class="hero" id="vrh"><div class="eyebrow">Jedno mjesto. Puno mogućnosti.</div><h1>Trebaš nešto?<br><span style="color:var(--gold)">Pronađi. Ponudi. Poveži se.</span></h1><p>Građevinski materijal, majstori, strojevi, trgovine, betonare i prijevoz — poveži se s registriranim ponuditeljima na jednom mjestu.</p><div class="search"><input id="searchInput" type="search" placeholder="Što tražiš? Npr. beton, prijevoz, bager, fasada…" aria-label="Što tražiš"><button class="btn" id="searchBtn">Pretraži oglase</button></div><div id="searchStatus" class="status hidden" aria-live="polite"></div></section>
+  <section class="hero" id="vrh"><div class="eyebrow">Jedno mjesto. Puno mogućnosti.</div><h1>Trebaš nešto?<br><span style="color:var(--gold)">Pronađi. Ponudi. Poveži se.</span></h1><p>Majstori, građevina, materijal, špediteri, prijevoz i vučne službe — pronađi uslugu ili ponudi posao na jednom mjestu.</p><div class="search"><input id="searchInput" type="search" placeholder="Što tražiš? Npr. beton, prijevoz, bager, fasada…" aria-label="Što tražiš"><button class="btn" id="searchBtn">Pretraži oglase</button></div><div id="searchStatus" class="status hidden" aria-live="polite"></div></section>
 </div></header>
 <main class="wrap">
 <section id="kategorije"><div class="sectionhead"><h2>Istraži kategorije</h2><span class="muted">Odaberi područje koje te zanima</span></div><div class="grid" id="categoryGrid">
@@ -31,34 +31,45 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <button class="cat" data-search="Majstori i usluge"><span class="emoji">🛠️</span><b>Majstori i usluge</b><small>Obrti i izvođači radova</small></button>
 <button class="cat" data-search="Strojevi i dijelovi"><span class="emoji">🚜</span><b>Strojevi i dijelovi</b><small>Mehanizacija i rezervni dijelovi</small></button>
 <button class="cat" data-search="Betonare"><span class="emoji">🏗️</span><b>Betonare</b><small>Beton i dostava</small></button>
-<button class="cat" data-search="Prijevoz"><span class="emoji">🚚</span><b>Prijevoz</b><small>Transport i dostava</small></button>
+<button class="cat" data-search="Prijevoz špedicija"><span class="emoji">🚚</span><b>Prijevoz i špedicija</b><small>Prijevoznici i špediteri</small></button>
+<button class="cat" data-search="Vučne službe"><span class="emoji">🛻</span><b>Vučne službe</b><small>Pomoć na cesti i vuča</small></button>
 <button class="cat" data-search="Trgovine i proizvodi"><span class="emoji">🏪</span><b>Trgovine i proizvodi</b><small>Ponuda i cijene</small></button>
 <button class="cat" data-search="Poslovi"><span class="emoji">💼</span><b>Poslovi</b><small>Tražim ili nudim posao</small></button>
 <button class="cat" data-search="Ostalo"><span class="emoji">🤝</span><b>Ostalo</b><small>Ostale ponude i potražnja</small></button>
 </div></section>
 <section class="panel" id="oglasi"><div class="sectionhead"><h2>Najnoviji oglasi</h2><span class="muted">Ponude registriranih obrta i tvrtki</span></div><div id="listingResults"><div class="empty">Učitavam oglase…</div></div><div id="listingStatus" class="muted" aria-live="polite"></div></section>
-<section class="panel" id="account"><h2>Korisnički račun</h2><p>Za pregledavanje oglasa ne treba ti račun. Objave su namijenjene obrtima i tvrtkama; provjera registracije još se dovršava.</p><div class="formgrid">
-<div class="field"><label for="displayName">Naziv obrta ili tvrtke</label><input id="displayName" autocomplete="organization" placeholder="Npr. PG, obrt za građevinske usluge"></div>
-<div class="field"><label for="profileType">Vrsta poslovnog subjekta</label><select id="profileType"><option value="obrt">Obrt</option><option value="tvrtka">Tvrtka</option></select></div>
+<section class="panel" id="account"><h2>Korisnički račun</h2><p>Privatne osobe mogu tražiti majstora i uslugu. Ponude objavljuju provjereni obrti i tvrtke: obrt, j.d.o.o., d.o.o. i d.d.</p><div class="formgrid">
+<div class="field"><label for="displayName">Ime i prezime / naziv poslovnog subjekta</label><input id="displayName" autocomplete="organization" placeholder="Upiši ime ili naziv obrta/tvrtke"></div>
+<div class="field"><label for="profileType">Vrsta računa</label><select id="profileType"><option value="privatna_osoba">Privatna osoba – tražim uslugu</option><option value="obrt">Obrt</option><option value="j.d.o.o.">j.d.o.o.</option><option value="d.o.o.">d.o.o.</option><option value="d.d.">d.d.</option><option value="tvrtka">Drugi poslovni subjekt</option></select></div>
 <div class="field"><label for="city">Mjesto</label><input id="city" placeholder="Npr. Pitomača"></div>
 <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="ime@tvrtka.hr"></div>
 <div class="field"><label for="password">Lozinka</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Najmanje 6 znakova"></div>
 <div class="field"><label for="contactPhone">Telefon (nije obavezno)</label><input id="contactPhone" type="tel" placeholder="Broj za kontakt"></div>
-<div class="field"><label for="businessOib">OIB obrta ili tvrtke</label><input id="businessOib" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="11 znamenki OIB-a" required></div>
-<div class="field"><label for="registryReference">MBO / registarski broj (ako ga imaš)</label><input id="registryReference" maxlength="120" placeholder="Dodatni podatak za provjeru"></div>
-<div class="field wide"><label for="businessDocument">Dokument o registraciji (PDF, JPG ili PNG; do 10 MB)</label><input id="businessDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required></div>
-<div class="wide"><button class="btn dark hidden" id="verifyBusinessBtn" type="button">Pošalji dokumente na provjeru</button><div id="verificationStatus" class="status hidden" role="status" aria-live="polite"></div></div>
-<div class="wide actions"><button class="btn" id="signupBtn">Registriraj poslovni račun</button><button class="btn dark" id="loginBtn">Prijavi se</button><button class="btn light" id="forgotBtn" type="button">Zaboravljena lozinka?</button><button class="btn light" id="resendBtn" type="button">Ponovno pošalji potvrdu e-maila</button><button class="btn light hidden" id="saveProfileBtn" type="button">Spremi promjene profila</button><button class="btn light hidden" id="logoutBtn">Odjavi se</button></div></div><div id="recoveryPanel" class="hidden"><div class="rule"></div><h3>Postavi novu lozinku</h3><div class="field"><label for="newPassword">Nova lozinka</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Najmanje 6 znakova"></div><button class="btn dark" id="saveNewPasswordBtn" type="button">Spremi novu lozinku</button></div><div id="authStatus" class="status hidden" role="status" aria-live="polite"></div></section>
-<section class="panel hidden" id="postPanel"><h2>Objavi oglas</h2><p>Oglas se objavljuje od poslovnog računa. Plaćanje i dogovor odvijaju se izravno između kupca i ponuditelja.</p><form id="postForm" class="formgrid">
+<div class="field business-only" id="businessOibField"><label for="businessOib">OIB obrta ili tvrtke</label><input id="businessOib" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="11 znamenki OIB-a"></div>
+<div class="field business-only" id="registryField"><label for="registryReference">MBO / registarski broj (ako ga imaš)</label><input id="registryReference" maxlength="120" placeholder="Dodatni podatak za provjeru"></div>
+<div class="field wide business-only" id="businessDocumentField"><label for="businessDocument">Dokument o registraciji (PDF, JPG ili PNG; do 10 MB)</label><input id="businessDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>
+<div class="wide business-only" id="businessVerifyRow"><button class="btn dark hidden" id="verifyBusinessBtn" type="button">Pošalji dokumente na provjeru</button><div id="verificationStatus" class="status hidden" role="status" aria-live="polite"></div></div>
+<div class="wide actions"><button class="btn" id="signupBtn">Registriraj račun</button><button class="btn dark" id="loginBtn">Prijavi se</button><button class="btn light" id="forgotBtn" type="button">Zaboravljena lozinka?</button><button class="btn light" id="resendBtn" type="button">Ponovno pošalji potvrdu e-maila</button><button class="btn light hidden" id="saveProfileBtn" type="button">Spremi promjene profila</button><button class="btn light hidden" id="logoutBtn">Odjavi se</button></div></div><div id="recoveryPanel" class="hidden"><div class="rule"></div><h3>Postavi novu lozinku</h3><div class="field"><label for="newPassword">Nova lozinka</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Najmanje 6 znakova"></div><button class="btn dark" id="saveNewPasswordBtn" type="button">Spremi novu lozinku</button></div><div id="authStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<section class="panel hidden" id="postPanel"><h2>Objavi ponudu</h2><p>Ponude objavljuju odobreni poslovni računi: obrti, j.d.o.o., d.o.o. i d.d.</p><form id="postForm" class="formgrid">
 <div class="field"><label for="postCategory">Kategorija</label><select id="postCategory" required><option value="">Učitavam kategorije…</option></select></div>
 <div class="field"><label for="postTitle">Naslov oglasa</label><input id="postTitle" maxlength="90" required placeholder="Npr. Beton C25/30 – dostava"></div>
 <div class="field"><label for="postCity">Mjesto / područje</label><input id="postCity" required placeholder="Npr. Pitomača i okolica"></div>
-<div class="field wide"><label for="postDescription">Opis ponude ili potražnje</label><textarea id="postDescription" maxlength="1200" required placeholder="Opiši što nudiš ili tražiš…"></textarea></div>
+<div class="field wide"><label for="postDescription">Opis ponude</label><textarea id="postDescription" maxlength="1200" required placeholder="Opiši što nudiš…"></textarea><button class="btn light" id="postVoiceBtn" type="button">🎙️ Unesi glasom</button><small class="muted" id="postVoiceStatus" aria-live="polite">Glasovni unos ovisi o podršci preglednika.</small></div>
 <div class="field"><label for="postPrice">Cijena od u € (nije obavezno)</label><input id="postPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Npr. 25,00"></div>
 <div class="field wide"><label for="postImages">Fotografije oglasa (do 5 fotografija, JPG/PNG/WebP, svaka do 5 MB)</label><input id="postImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
-<div class="wide"><button class="btn" id="publishBtn" type="submit">Pošalji oglas</button></div></form><div id="postStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<div class="wide"><button class="btn" id="publishBtn" type="submit">Pošalji ponudu na odobrenje</button></div></form><div id="postStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<section class="panel hidden" id="requestPanel"><h2>Potražnja usluge</h2><p>Trebaš majstora, prijevoz, špediciju ili vučnu službu? Ispuni kratko ili reci mobitelu što trebaš.</p><form id="requestForm" class="formgrid">
+<div class="field"><label for="requestTitle">Što trebaš?</label><input id="requestTitle" maxlength="90" required placeholder="Npr. Hitno trebam vučnu službu"></div>
+<div class="field"><label for="requestCity">Mjesto / područje</label><input id="requestCity" maxlength="100" required placeholder="Npr. Pitomača"></div>
+<div class="field wide"><label for="requestDescription">Kratki opis</label><textarea id="requestDescription" maxlength="1200" required placeholder="Opiši što trebaš…"></textarea><button class="btn light" id="requestVoiceBtn" type="button">🎙️ Reci što trebaš</button><small class="muted" id="requestVoiceStatus" aria-live="polite">Glasovni unos ovisi o podršci preglednika.</small></div>
+<div class="field"><label for="requestCategory">Vrsta usluge (nije obavezno)</label><select id="requestCategory"><option value="">Sve vrste usluga</option></select></div>
+<div class="field"><label><input id="requestUrgent" type="checkbox"> 🚨 HITNO – treba mi odmah</label></div>
+<div class="wide"><button class="btn" id="requestSubmitBtn" type="submit">Pošalji potražnju</button></div></form><div id="requestStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<section class="panel hidden" id="providerPanel"><h2>Dostupan odmah</h2><p>Uključi dostupnost kad možeš odmah preuzeti posao. Ova oznaka vidljiva je svima.</p><form id="presenceForm" class="formgrid"><div class="field wide"><label><input id="presenceAvailable" type="checkbox"> 🟢 Dostupan sam odmah</label></div><div class="field"><label for="presenceCity">Mjesto / područje</label><input id="presenceCity" maxlength="100" placeholder="Npr. Pitomača i okolica"></div><div class="field wide"><label for="presenceNote">Što možeš odraditi? (nije obavezno)</label><input id="presenceNote" maxlength="140" placeholder="Npr. hitne intervencije, prijevoz, bager"></div><div class="wide"><button class="btn dark" type="submit">Spremi dostupnost</button></div></form><div id="presenceStatus" class="status hidden" role="status" aria-live="polite"></div></section>
+<section class="panel" id="availablePanel"><h2>🟢 Dostupni odmah</h2><div id="availableProviders"><div class="empty">Učitavam dostupne pružatelje usluga…</div></div></section>
+<section class="panel hidden" id="requestFeedPanel"><h2>🚨 Nove potražnje</h2><div id="requestFeed"><div class="empty">Učitavam potražnje…</div></div></section>
 <section class="panel hidden" id="adminPanel"><div class="sectionhead"><h2>Administracija SVI ZA SVE</h2><span class="muted">Samo vlasnički račun</span></div><p>Pregled zahtjeva za provjeru obrta i tvrtki. Provjeri podatke prije odluke.</p><div id="adminStatus" class="status hidden" role="status" aria-live="polite"></div><div class="actions" style="align-items:center;margin:12px 0"><span class="status good" id="adminNewCount" aria-live="polite">Novi zahtjevi: 0</span><button class="btn light" id="enableAdminAlerts" type="button">Uključi zvučna upozorenja</button></div><div id="adminRequests"><div class="empty">Učitavam zahtjeve…</div></div><div class="rule"></div><h3>Oglasi koji čekaju odobrenje</h3><div id="adminListings"><div class="empty">Učitavam oglase…</div></div></section>
-<section class="panel" id="kako"><h2>Kako funkcionira SVI ZA SVE</h2><p>Pronađi ponudu, kontaktiraj ponuditelja i dogovori kupnju ili uslugu izravno. Platforma ne obrađuje plaćanja.</p><div class="rule"></div><b>Naša pravila</b><ul><li>Oglasi su namijenjeni registriranim obrtima i tvrtkama; prije javnog pokretanja mora se uključiti stvarna provjera poslovnih subjekata.</li><li>Osnovno korištenje platforme zamišljeno je kao besplatno.</li><li>Dogovor i plaćanje odvijaju se izravno između korisnika i ponuditelja.</li><li>Sumnjive oglase treba prijaviti prije suradnje.</li></ul><p class="note">Ovo je testna verzija. Prije javnog pokretanja potrebno je dovršiti provjeru poslovnih računa, moderiranje oglasa, prijavu zloupotreba i pravne dokumente.</p></section>
+<section class="panel" id="kako"><h2>Kako funkcionira SVI ZA SVE</h2><p>Privatne osobe traže usluge, a provjereni poslovni subjekti nude proizvode i usluge. Za hitne potrebe označi HITNO; dostupni majstori mogu se označiti kao „Dostupan odmah”.</p><div class="rule"></div><b>Naša pravila</b><ul><li>Ponude objavljuju provjereni obrti, j.d.o.o., d.o.o. i d.d.; privatne osobe mogu slati potražnje usluga.</li><li>Osnovno korištenje platforme zamišljeno je kao besplatno.</li><li>Dogovor i plaćanje odvijaju se izravno između korisnika i ponuditelja.</li><li>Sumnjive oglase treba prijaviti prije suradnje.</li></ul><p class="note">Ovo je testna verzija. Prije javnog pokretanja potrebno je dovršiti provjeru poslovnih računa, moderiranje oglasa, prijavu zloupotreba i pravne dokumente.</p></section>
 </main><footer class="footer"><b>SVI ZA SVE</b><br>Sve povezano. Sve na jednom mjestu.<br>Testna verzija platforme</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -84,7 +95,8 @@ async function loadCategories(){
   if(error)throw error;
   categories=data||[];
   sel.innerHTML='<option value="">Odaberi kategoriju</option>';
-  categories.forEach(row=>{const id=row.id;const name=row.name??row.title??row.label??row.category_name??row.slug??'Kategorija';if(id===undefined)return;const op=document.createElement('option');op.value=id;op.textContent=name;sel.appendChild(op);});
+  const requestSel=$('requestCategory');if(requestSel)requestSel.innerHTML='<option value="">Sve vrste usluga</option>';
+  categories.forEach(row=>{const id=row.id;const name=row.name??row.title??row.label??row.category_name??row.slug??'Kategorija';if(id===undefined)return;const op=document.createElement('option');op.value=id;op.textContent=name;sel.appendChild(op);if(requestSel){const rop=document.createElement('option');rop.value=id;rop.textContent=name;requestSel.appendChild(rop);}});
   if(!categories.length)sel.innerHTML='<option value="">Kategorije još nisu unesene</option>';
  }catch(err){
   sel.innerHTML='<option value="">Kategorije trenutačno nisu dostupne</option>';
@@ -94,7 +106,7 @@ async function loadCategories(){
 function renderListings(rows){const root=$('listingResults');if(!rows?.length){root.innerHTML='<div class="empty">Još nema oglasa. Budi među prvima koji će predstaviti svoju ponudu.</div>';return;}root.innerHTML=rows.map(row=>{const category=categories.find(c=>String(c.id)===String(row.category_id));const cat=category?(category.name??category.title??category.label??'') : '';const images=(Array.isArray(row.image_paths)?row.image_paths:[]).slice(0,5).map(path=>{const url=db.storage.from('listing-images').getPublicUrl(path).data.publicUrl;return `<img src="${esc(url)}" alt="Fotografija oglasa" loading="lazy">`;}).join('');return `<article class="listing"><h3>${esc(row.title||'Oglas')}</h3><div class="listingmeta">${esc(cat)} · ${esc(row.city||'')}</div>${images?`<div class="listing-images">${images}</div>`:''}<p>${esc(row.description||'')}</p>${row.price_from!==null&&row.price_from!==undefined?`<b>Od ${esc(row.price_from)} €</b>`:''}</article>`;}).join('');}
 async function searchListings(){
  const q=$('searchInput').value.trim().replace(/[,%()]/g,' ').replace(/\s+/g,' ');
- let req=db.from('service_listings').select('*').eq('status','published').limit(30);
+ let req=db.from('service_listings').select('id,category_id,title,description,city,price_from,status,created_at,image_paths').eq('status','published').limit(30);
  if(q)req=req.or(`title.ilike.%${q}%,description.ilike.%${q}%,city.ilike.%${q}%`);
  try{
   const {data,error}=await req;
@@ -107,14 +119,16 @@ async function searchListings(){
  }
 }
 $('searchBtn').addEventListener('click',searchListings);$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchListings();});
-function applySession(session){const logged=!!session;$('logoutBtn').classList.toggle('hidden',!logged);$('saveProfileBtn').classList.toggle('hidden',!logged);$('verifyBusinessBtn').classList.toggle('hidden',!logged);$('signupBtn').classList.toggle('hidden',logged);$('loginBtn').classList.toggle('hidden',logged);$('forgotBtn').classList.toggle('hidden',logged);$('password').disabled=logged;$('email').readOnly=logged;$('postPanel').classList.toggle('hidden',!logged);$('navAccount').textContent=logged?'Moj račun':'Prijava / račun';if(logged){const meta=session.user.user_metadata||{};$('displayName').value=meta.display_name||$('displayName').value;$('profileType').value=meta.profile_type||'obrt';$('city').value=meta.city||$('city').value;$('contactPhone').value=meta.contact_phone||$('contactPhone').value;$('email').value=session.user.email||'';}else{$('password').disabled=false;$('email').readOnly=false;}return session;}
+function syncAccountMode(){const isPrivate=$('profileType').value==='privatna_osoba';['businessOibField','registryField','businessDocumentField','businessVerifyRow'].forEach(id=>$(id).classList.toggle('hidden',isPrivate));if(isPrivate){$('verifyBusinessBtn').classList.add('hidden');$('providerPanel').classList.add('hidden');$('postPanel').classList.add('hidden');}else if(window.__sviSession){$('postPanel').classList.remove('hidden');}}
+$('profileType').addEventListener('change',syncAccountMode);
+function applySession(session){const logged=!!session;window.__sviSession=session||null;$('logoutBtn').classList.toggle('hidden',!logged);$('saveProfileBtn').classList.toggle('hidden',!logged);$('verifyBusinessBtn').classList.toggle('hidden',!logged);$('signupBtn').classList.toggle('hidden',logged);$('loginBtn').classList.toggle('hidden',logged);$('forgotBtn').classList.toggle('hidden',logged);$('password').disabled=logged;$('email').readOnly=logged;$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);$('navAccount').textContent=logged?'Moj račun':'Prijava / račun';if(logged){const meta=session.user.user_metadata||{};$('displayName').value=meta.display_name||$('displayName').value;$('profileType').value=meta.profile_type||'obrt';$('city').value=meta.city||$('city').value;$('contactPhone').value=meta.contact_phone||$('contactPhone').value;$('email').value=session.user.email||'';}else{$('password').disabled=false;$('email').readOnly=false;}$('postPanel').classList.toggle('hidden',!logged||$('profileType').value==='privatna_osoba');$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);syncAccountMode();return session;}
 async function refreshAuth(){const {data,error}=await db.auth.getSession();if(error){show('authStatus','Ne mogu provjeriti prijavu: '+error.message,'bad');return null;}return applySession(data.session);}
 async function refreshBusinessVerification(){
  const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
  if(!session){hide('verificationStatus');return null;}
  const {data,error}=await db.from('business_verifications').select('id,status,review_note,submitted_at,oib,document_name,document_path,business_name,entity_type,city,registry_reference').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
  if(error){show('verificationStatus','Ne mogu provjeriti status zahtjeva: '+error.message,'bad');return null;}
- if(!data){hide('verificationStatus');$('verifyBusinessBtn').textContent='Pošalji dokumente na provjeru';return null;}
+ if(!data){hide('verificationStatus');$('verifyBusinessBtn').textContent='Pošalji dokumente na provjeru';$('providerPanel').classList.add('hidden');$('verifyBusinessBtn').classList.toggle('hidden',$('profileType').value==='privatna_osoba');return null;}
  $('displayName').value=data.business_name||$('displayName').value;
  $('profileType').value=data.entity_type||$('profileType').value;
  $('city').value=data.city||$('city').value;
@@ -122,20 +136,20 @@ async function refreshBusinessVerification(){
  $('businessOib').value=data.oib||'';
  const complete=/^\d{11}$/.test(data.oib||'')&&!!data.document_path;
  if(data.status==='approved'&&complete){
-  show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati oglase.','good');
-  $('verifyBusinessBtn').classList.add('hidden');
+  show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati ponude i uključiti dostupnost.','good');
+  $('verifyBusinessBtn').classList.add('hidden');$('providerPanel').classList.remove('hidden');$('postPanel').classList.remove('hidden');await refreshPresence();
  }else if(data.status==='pending'&&complete){
-  show('verificationStatus','Potpun zahtjev je zaprimljen i čeka pregled administratora. Ne trebaš ga ponovno slati.','good');
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Potpun zahtjev je zaprimljen i čeka pregled administratora. Ne trebaš ga ponovno slati.','good');
   $('verifyBusinessBtn').classList.add('hidden');
  }else if(data.status==='pending'){
-  show('verificationStatus','Postojeći zahtjev treba dopunu. Upiši OIB i priloži dokument registracije, zatim odaberi „Dopuni postojeći zahtjev“.','bad');
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Postojeći zahtjev treba dopunu. Upiši OIB i priloži dokument registracije, zatim odaberi „Dopuni postojeći zahtjev“.','bad');
   $('verifyBusinessBtn').classList.remove('hidden');
   $('verifyBusinessBtn').textContent='Dopuni postojeći zahtjev';
  }else if(data.status==='approved'){
-  show('verificationStatus','Zahtjev je nepotpun. Administrator ga prvo mora vratiti na dopunu.','bad');
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Zahtjev je nepotpun. Administrator ga prvo mora vratiti na dopunu.','bad');
   $('verifyBusinessBtn').classList.add('hidden');
  }else{
-  show('verificationStatus','Prethodni zahtjev nije odobren.'+(data.review_note?' Napomena: '+data.review_note:'' )+' Ispravljene podatke možeš poslati kao novi zahtjev.','bad');
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Prethodni zahtjev nije odobren.'+(data.review_note?' Napomena: '+data.review_note:'' )+' Ispravljene podatke možeš poslati kao novi zahtjev.','bad');
   $('verifyBusinessBtn').classList.remove('hidden');
   $('verifyBusinessBtn').textContent='Pošalji ispravljene dokumente';
  }
@@ -196,7 +210,7 @@ $('verifyBusinessBtn').addEventListener('click',async()=>{
 $('saveProfileBtn').addEventListener('click',async()=>{const btn=$('saveProfileBtn'),displayName=$('displayName').value.trim(),profileType=$('profileType').value,city=$('city').value.trim(),contactPhone=$('contactPhone').value.trim();if(!displayName){show('authStatus','Upiši naziv obrta ili tvrtke.','bad');return;}btn.disabled=true;show('authStatus','Spremam promjene profila…');try{const {data,error}=await db.auth.updateUser({data:{display_name:displayName,profile_type:profileType,city,contact_phone:contactPhone}});if(error)show('authStatus','Promjene nisu spremljene: '+error.message,'bad');else{show('authStatus','Podaci profila uspješno su spremljeni.','good');applySession(data.user?{user:data.user}:null);}}catch(err){show('authStatus','Ne mogu spremiti profil: '+(err.message||'Pokušaj ponovno.'),'bad');}finally{btn.disabled=false;}});
 $('signupBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim(),password=$('password').value,displayName=$('displayName').value.trim(),profileType=$('profileType').value,city=$('city').value.trim();
- if(!displayName||!email||password.length<6){show('authStatus','Unesi naziv obrta/tvrtke, ispravan e-mail i lozinku od najmanje 6 znakova.','bad');return;}
+ if(!displayName||!email||password.length<6){show('authStatus','Unesi ime ili naziv, ispravan e-mail i lozinku od najmanje 6 znakova.','bad');return;}
  const btn=$('signupBtn');btn.disabled=true;btn.textContent='Šaljem…';show('authStatus','Povezujem se sa sustavom. Pričekaj…');
  try{
   const result=await Promise.race([
@@ -207,7 +221,7 @@ $('signupBtn').addEventListener('click',async()=>{
   else if(result.data.session){show('authStatus','Račun je izrađen i prijavljen si.','good');applySession(result.data.session);}
   else show('authStatus','Registracija je zaprimljena. Provjeri dolaznu poštu i neželjenu poštu (SPAM), potvrdi e-mail pa se prijavi.','good');
  }catch(err){console.error('Registracija:',err);show('authStatus','Registracija nije dovršena: '+(err.message||'Provjeri internetsku vezu i pokušaj ponovno.'),'bad');}
- finally{btn.disabled=false;btn.textContent='Registriraj poslovni račun';}
+ finally{btn.disabled=false;btn.textContent='Registriraj račun';}
 });
 $('resendBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim();
@@ -385,7 +399,7 @@ $('postForm').addEventListener('submit',async e=>{
  e.preventDefault();const publish=$('publishBtn');publish.disabled=true;
  try{
   const session=await refreshAuth();
-  if(!session){show('postStatus','Prvo se prijavi poslovnim računom.','bad');scrollToAccount();return;}
+  if(!session||$('profileType').value==='privatna_osoba'){show('postStatus','Ponude mogu objavljivati samo registrirani poslovni računi.','bad');scrollToAccount();return;}
   const {data:verification,error:verificationError}=await db.from('business_verifications').select('status,oib,document_path').eq('owner_id',session.user.id).eq('status','approved').limit(1).maybeSingle();
   if(verificationError)throw verificationError;
   if(!verification||!verification.oib||!verification.document_path){show('postStatus','Za objavu je potreban odobren poslovni račun s upisanim OIB-om i priloženim dokumentom registracije. Dopuni zahtjev ili kontaktiraj administratora.','bad');scrollToAccount();await refreshBusinessVerification();return;}
@@ -414,11 +428,67 @@ $('postForm').addEventListener('submit',async e=>{
    show('postStatus','Oglas nije spremljen: '+(err.message||'Pokušaj ponovno.'),'bad');
    return;
   }
-  show('postStatus','Oglas i fotografije poslani su na odobrenje administratora. Bit će javno vidljivi tek nakon odobrenja.','good');$('postForm').reset();await searchListings();
+  show('postStatus','Ponuda i fotografije poslani su na odobrenje administratora. Bit će javno vidljivi tek nakon odobrenja.','good');$('postForm').reset();await searchListings();
  }catch(err){console.error('Objava oglasa:',err);show('postStatus','Ne mogu objaviti oglas: '+(err.message||'Pokušaj ponovno.'),'bad');}
  finally{publish.disabled=false;}
 });
-(async()=>{await loadCategories();const session=await refreshAuth();if(session){await refreshBusinessVerification();await loadAdminPanel();await pollAdminNotifications();}await searchListings();setInterval(pollAdminNotifications,30000);})();
+
+function startVoiceInput(targetId,buttonId,statusId){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const button=$(buttonId),status=$(statusId);
+ if(!SpeechRecognition){status.textContent='Ovaj preglednik ne podržava glasovni unos. Pokušaj u Chromeu.';return;}
+ const recognition=new SpeechRecognition();recognition.lang='hr-HR';recognition.interimResults=false;recognition.maxAlternatives=1;
+ button.disabled=true;button.textContent='🎙️ Slušam…';status.textContent='Govori jasno, zatim pričekaj da se tekst upiše.';
+ recognition.onresult=e=>{const spoken=e.results?.[0]?.[0]?.transcript||'';const field=$(targetId);field.value=(field.value.trim()?field.value.trim()+' ':'')+spoken;status.textContent='Govor je pretvoren u tekst. Provjeri ga prije slanja.';};
+ recognition.onerror=e=>{status.textContent='Glasovni unos nije uspio ('+e.error+'). Možeš upisati tekst ručno.';};
+ recognition.onend=()=>{button.disabled=false;button.textContent=buttonId==='requestVoiceBtn'?'🎙️ Reci što trebaš':'🎙️ Unesi glasom';};
+ try{recognition.start();}catch(e){button.disabled=false;status.textContent='Mikrofon nije dostupan. Dopusti pristup mikrofonu u pregledniku.';}
+}
+$('requestVoiceBtn').addEventListener('click',()=>startVoiceInput('requestDescription','requestVoiceBtn','requestVoiceStatus'));
+$('postVoiceBtn').addEventListener('click',()=>startVoiceInput('postDescription','postVoiceBtn','postVoiceStatus'));
+async function loadAvailableProviders(){
+ const root=$('availableProviders');
+ try{const {data,error}=await db.rpc('get_available_providers');if(error)throw error;
+  if(!data?.length){root.innerHTML='<div class="empty">Trenutačno nema označenih pružatelja usluga koji su dostupni odmah.</div>';return;}
+  root.innerHTML=data.map(p=>'<article class="listing"><h3>'+esc(p.business_name)+'</h3><div class="listingmeta">'+esc(p.entity_type)+' · '+esc(p.city||'')+'</div>'+(p.note?'<p>'+esc(p.note)+'</p>':'')+'</article>').join('');
+ }catch(err){console.error('Dostupni pružatelji:',err);root.innerHTML='<div class="empty">Dostupnost trenutačno nije moguće učitati.</div>';}
+}
+async function refreshPresence(){
+ const session=window.__sviSession;if(!session)return;
+ try{const {data,error}=await db.from('service_presence').select('is_available,note,city').eq('owner_id',session.user.id).maybeSingle();if(error)throw error;
+  $('presenceAvailable').checked=!!data?.is_available;$('presenceNote').value=data?.note||'';$('presenceCity').value=data?.city||$('city').value||'';
+ }catch(err){console.warn('Status dostupnosti:',err);}
+}
+$('presenceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const session=window.__sviSession;if(!session)return;
+ const payload={owner_id:session.user.id,is_available:$('presenceAvailable').checked,note:$('presenceNote').value.trim()||null,city:$('presenceCity').value.trim()||null,updated_at:new Date().toISOString()};
+ try{const {error}=await db.from('service_presence').upsert(payload,{onConflict:'owner_id'});if(error)throw error;
+  show('presenceStatus',payload.is_available?'Tvoja dostupnost je javno prikazana.':'Dostupnost je isključena.','good');await loadAvailableProviders();
+ }catch(err){show('presenceStatus','Ne mogu spremiti dostupnost: '+(err.message||'Pokušaj ponovno.'),'bad');}
+});
+async function loadRequests(){
+ const session=window.__sviSession;if(!session)return;const root=$('requestFeed');
+ try{
+  const {data:verification}=await db.from('business_verifications').select('status').eq('owner_id',session.user.id).eq('status','approved').limit(1).maybeSingle();
+  let data,error;
+  if(verification){const result=await db.rpc('get_open_service_requests');data=result.data;error=result.error;}
+  else{const result=await db.from('service_requests').select('id,title,description,city,urgent,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(30);data=result.data;error=result.error;}
+  if(error)throw error;
+  if(!data?.length){root.innerHTML='<div class="empty">Još nema otvorenih potražnji.</div>';return;}
+  root.innerHTML=data.map(q=>'<article class="listing"><h3>'+(q.urgent?'<span class="urgent-tag">🚨 HITNO</span> ':'')+esc(q.title)+'</h3><div class="listingmeta">'+esc(q.city)+' · '+esc(new Date(q.created_at).toLocaleString('hr-HR'))+'</div><p>'+esc(q.description)+'</p></article>').join('');
+ }catch(err){console.error('Potražnje:',err);root.innerHTML='<div class="empty">Potražnje trenutačno nisu dostupne.</div>';}
+}
+$('requestForm').addEventListener('submit',async e=>{
+ e.preventDefault();const session=window.__sviSession;if(!session){show('requestStatus','Prijavi se ili izradi račun za slanje potražnje.','bad');return;}
+ const btn=$('requestSubmitBtn');btn.disabled=true;
+ try{const payload={owner_id:session.user.id,category_id:$('requestCategory').value||null,title:$('requestTitle').value.trim(),description:$('requestDescription').value.trim(),city:$('requestCity').value.trim(),urgent:$('requestUrgent').checked,status:'open'};
+  const {error}=await db.from('service_requests').insert(payload);if(error)throw error;
+  show('requestStatus',payload.urgent?'Hitna potražnja je poslana.':'Potražnja je poslana.','good');$('requestForm').reset();await loadRequests();
+ }catch(err){show('requestStatus','Potražnja nije poslana: '+(err.message||'Pokušaj ponovno.'),'bad');}
+ finally{btn.disabled=false;}
+});
+
+(async()=>{await loadCategories();const session=await refreshAuth();if(session){await refreshBusinessVerification();await refreshPresence();await loadRequests();await loadAdminPanel();await pollAdminNotifications();}await searchListings();await loadAvailableProviders();setInterval(pollAdminNotifications,30000);})();
 })();
 </script>
 <script>
