@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123c32">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="SVI ZA SVE povezuje obrtnike, tvrtke, trgovine, građevinski materijal, usluge i prijevoz.">
@@ -18,7 +22,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 </head>
 <body>
 <header><div class="wrap">
-  <div class="nav"><a class="brand" href="#vrh" aria-label="SVI ZA SVE početna">SVI ZA <span>SVE</span></a><nav class="navlinks"><a href="#kategorije">Kategorije</a><a href="#oglasi">Oglasi</a><a href="#kako">Kako funkcionira</a></nav><button class="btn" id="navAccount">Prijava / račun</button></div>
+  <div class="nav"><a class="brand" href="#vrh" aria-label="SVI ZA SVE početna">SVI ZA <span>SVE</span></a><nav class="navlinks"><a href="#kategorije">Kategorije</a><a href="#oglasi">Oglasi</a><a href="#kako">Kako funkcionira</a></nav><button class="btn hidden" id="installAppBtn" type="button">Instaliraj aplikaciju</button><button class="btn" id="navAccount">Prijava / račun</button></div>
   <section class="hero" id="vrh"><div class="eyebrow">Jedno mjesto. Puno mogućnosti.</div><h1>Trebaš nešto?<br><span style="color:var(--gold)">Pronađi. Ponudi. Poveži se.</span></h1><p>Građevinski materijal, majstori, strojevi, trgovine, betonare i prijevoz — poveži se s registriranim ponuditeljima na jednom mjestu.</p><div class="search"><input id="searchInput" type="search" placeholder="Što tražiš? Npr. beton, prijevoz, bager, fasada…" aria-label="Što tražiš"><button class="btn" id="searchBtn">Pretraži oglase</button></div><div id="searchStatus" class="status hidden" aria-live="polite"></div></section>
 </div></header>
 <main class="wrap">
@@ -379,6 +383,33 @@ $('postForm').addEventListener('submit',async e=>{
  finally{publish.disabled=false;}
 });
 (async()=>{await loadCategories();const session=await refreshAuth();if(session){await refreshBusinessVerification();await loadAdminPanel();await pollAdminNotifications();}await searchListings();setInterval(pollAdminNotifications,30000);})();
+})();
+</script>
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA servis nije registriran:', err));
+    });
+  }
+  let installPrompt = null;
+  const installButton = document.getElementById('installAppBtn');
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.classList.remove('hidden');
+  });
+  installButton?.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.classList.add('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    if (installButton) installButton.classList.add('hidden');
+  });
 })();
 </script>
 </body>
