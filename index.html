@@ -165,6 +165,13 @@ const translate = value => {
  return value;
 };
 function translateTree(root) {
+ if(root.nodeType===3){
+   if(!originalNodes.has(root)) originalNodes.set(root,root.nodeValue);
+   const original=originalNodes.get(root),lead=(original.match(/^\\s*/) || [''])[0],trail=(original.match(/\\s*$/) || [''])[0];
+   const core=original.slice(lead.length,original.length-trail.length);
+   root.nodeValue=lead+translate(core)+trail;
+   return;
+ }
  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
  let node;
  while ((node = walker.nextNode())) {
@@ -175,7 +182,7 @@ function translateTree(root) {
    const core = original.slice(lead.length, original.length-trail.length);
    node.nodeValue = lead + translate(core) + trail;
  }
- const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [...root.querySelectorAll('*')];
+ const elements = root.nodeType === 1 ? [root, ...root.querySelectorAll('*')] : [];
  for (const el of elements) {
    for (const attr of ['placeholder','title','aria-label']) {
      if (!el.hasAttribute?.(attr)) continue;
