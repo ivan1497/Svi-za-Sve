@@ -71,15 +71,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" placeholder="ime@tvrtka.hr"></div>
 <div class="field"><label for="password">Lozinka</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Najmanje 6 znakova"></div>
 <div class="field"><label for="contactPhone">Telefon (nije obavezno)</label><input id="contactPhone" type="tel" placeholder="Broj za kontakt"></div>
-<details class="wide business-only business-details" id="businessDetails">
-<summary><span>Poslovni podaci i dokumentacija</span><span class="details-hint">Otvori / zatvori</span></summary>
-<div class="business-details-grid">
-<div class="field" id="businessOibField"><label for="businessOib">OIB obrta, OPG-a ili tvrtke</label><input id="businessOib" inputmode="numeric" maxlength="11" pattern="[0-9]{11}" placeholder="11 znamenki OIB-a"></div>
-<div class="field" id="registryField"><label for="registryReference">MBO / registarski broj (ako ga imaš)</label><input id="registryReference" maxlength="120" placeholder="Dodatni podatak za provjeru"></div>
-<div class="field wide" id="businessDocumentField"><label for="businessDocument">Dokument o registraciji obrta, OPG-a ili tvrtke (PDF, JPG ili PNG; do 10 MB)</label><input id="businessDocument" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"></div>
-<div class="wide" id="businessVerifyRow"><button class="btn dark hidden" id="verifyBusinessBtn" type="button">Pošalji dokumente na provjeru</button><div id="verificationStatus" class="status hidden" role="status" aria-live="polite"></div></div>
-</div>
-</details>
+<div class="wide business-only" id="businessDetails"><div id="verificationStatus" class="status hidden" role="status" aria-live="polite"></div></div>
 <div class="wide actions"><button class="btn" id="signupBtn">Registriraj račun</button><button class="btn dark" id="loginBtn">Prijavi se</button><button class="btn light" id="forgotBtn" type="button">Zaboravljena lozinka?</button><button class="btn light" id="resendBtn" type="button">Ponovno pošalji potvrdu e-maila</button><button class="btn light hidden" id="saveProfileBtn" type="button">Spremi promjene profila</button><button class="btn light hidden" id="logoutBtn">Odjavi se</button></div></div>
 <div id="recoveryPanel" class="hidden"><div class="rule"></div><h3>Postavi novu lozinku</h3><div class="field"><label for="newPassword">Nova lozinka</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Najmanje 6 znakova"></div><button class="btn dark" id="saveNewPasswordBtn" type="button">Spremi novu lozinku</button></div><div id="authStatus" class="status hidden" role="status" aria-live="polite"></div>
 </div>
@@ -170,94 +162,30 @@ async function searchListings(){
  }
 }
 $('searchBtn').addEventListener('click',searchListings);$('searchVoiceBtn').addEventListener('click',()=>startVoiceInput('searchInput','searchVoiceBtn','searchVoiceStatus'));$('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchListings();});
-function syncAccountMode(){const isPrivate=$('profileType').value==='privatna_osoba';$('businessDetails').classList.toggle('hidden',isPrivate);['businessOibField','registryField','businessDocumentField','businessVerifyRow'].forEach(id=>$(id).classList.toggle('hidden',isPrivate));if(isPrivate){$('verifyBusinessBtn').classList.add('hidden');$('providerPanel').classList.add('hidden');$('postPanel').classList.add('hidden');}else if(window.__sviSession){$('postPanel').classList.remove('hidden');}}
+function syncAccountMode(){const isPrivate=$('profileType').value==='privatna_osoba';$('businessDetails').classList.toggle('hidden',isPrivate);if(isPrivate){$('providerPanel').classList.add('hidden');$('postPanel').classList.add('hidden');}else if(window.__sviSession){$('postPanel').classList.remove('hidden');}}
 $('profileType').addEventListener('change',()=>{syncAccountMode();if(window.__sviSession&&$('profileType').value!=='privatna_osoba')refreshBusinessVerification();});
 syncAccountMode();
-function applySession(session){const logged=!!session;window.__sviSession=session||null;$('logoutBtn').classList.toggle('hidden',!logged);$('saveProfileBtn').classList.toggle('hidden',!logged);$('verifyBusinessBtn').classList.toggle('hidden',!logged);$('signupBtn').classList.toggle('hidden',logged);$('loginBtn').classList.toggle('hidden',logged);$('forgotBtn').classList.toggle('hidden',logged);$('password').disabled=logged;$('email').readOnly=logged;$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);$('navAccount').textContent=logged?'Moj račun':'Prijava / račun';if(logged){const meta=session.user.user_metadata||{};$('displayName').value=meta.display_name||$('displayName').value;$('profileType').value=meta.profile_type||'obrt';$('city').value=meta.city||$('city').value;$('contactPhone').value=meta.contact_phone||$('contactPhone').value;$('email').value=session.user.email||'';}else{$('password').disabled=false;$('email').readOnly=false;}$('postPanel').classList.toggle('hidden',!logged||$('profileType').value==='privatna_osoba');$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);syncAccountMode();return session;}
+function applySession(session){const logged=!!session;window.__sviSession=session||null;$('logoutBtn').classList.toggle('hidden',!logged);$('saveProfileBtn').classList.toggle('hidden',!logged);$('signupBtn').classList.toggle('hidden',logged);$('loginBtn').classList.toggle('hidden',logged);$('forgotBtn').classList.toggle('hidden',logged);$('password').disabled=logged;$('email').readOnly=logged;$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);$('navAccount').textContent=logged?'Moj račun':'Prijava / račun';if(logged){const meta=session.user.user_metadata||{};$('displayName').value=meta.display_name||$('displayName').value;$('profileType').value=meta.profile_type||'obrt';$('city').value=meta.city||$('city').value;$('contactPhone').value=meta.contact_phone||$('contactPhone').value;$('email').value=session.user.email||'';}else{$('password').disabled=false;$('email').readOnly=false;}$('postPanel').classList.toggle('hidden',!logged||$('profileType').value==='privatna_osoba');$('requestPanel').classList.toggle('hidden',!logged);$('requestFeedPanel').classList.toggle('hidden',!logged);syncAccountMode();return session;}
 async function refreshAuth(){const {data,error}=await db.auth.getSession();if(error){show('authStatus','Ne mogu provjeriti prijavu: '+error.message,'bad');return null;}return applySession(data.session);}
 async function refreshBusinessVerification(){
  const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
  if(!session){hide('verificationStatus');return null;}
- const {data,error}=await db.from('business_verifications').select('id,status,review_note,submitted_at,oib,document_name,document_path,business_name,entity_type,city,registry_reference').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
- if(error){show('verificationStatus','Ne mogu provjeriti status zahtjeva: '+error.message,'bad');return null;}
- if(!data){hide('verificationStatus');$('verifyBusinessBtn').textContent='Pošalji dokumente na provjeru';$('providerPanel').classList.add('hidden');$('verifyBusinessBtn').classList.toggle('hidden',$('profileType').value==='privatna_osoba');return null;}
+ const {data,error}=await db.from('business_verifications').select('id,status,review_note,submitted_at,business_name,entity_type,city').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
+ if(error){show('verificationStatus','Ne mogu provjeriti status poslovnog računa: '+error.message,'bad');return null;}
+ if(!data){hide('verificationStatus');$('providerPanel').classList.add('hidden');return null;}
  $('displayName').value=data.business_name||$('displayName').value;
  $('profileType').value=data.entity_type||$('profileType').value;syncAccountMode();
  $('city').value=data.city||$('city').value;
- $('registryReference').value=data.registry_reference||'';
- $('businessOib').value=data.oib||'';
- const complete=/^\d{11}$/.test(data.oib||'')&&!!data.document_path;
- if(data.status==='approved'&&complete){
-  show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati ponude i uključiti dostupnost.','good');
-  $('verifyBusinessBtn').classList.add('hidden');$('providerPanel').classList.remove('hidden');$('postPanel').classList.remove('hidden');await refreshPresence();
- }else if(data.status==='pending'&&complete){
-  $('providerPanel').classList.add('hidden');show('verificationStatus','Potpun zahtjev je zaprimljen i čeka pregled administratora. Ne trebaš ga ponovno slati.','good');
-  $('verifyBusinessBtn').classList.add('hidden');
+ if(data.status==='approved'){
+  show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati ponude.','good');
+  $('providerPanel').classList.remove('hidden');$('postPanel').classList.remove('hidden');await refreshPresence();
  }else if(data.status==='pending'){
-  $('providerPanel').classList.add('hidden');show('verificationStatus','Postojeći zahtjev treba dopunu. Upiši OIB i priloži dokument registracije, zatim odaberi „Dopuni postojeći zahtjev“.','bad');
-  $('verifyBusinessBtn').classList.remove('hidden');
-  $('verifyBusinessBtn').textContent='Dopuni postojeći zahtjev';
- }else if(data.status==='approved'){
-  $('providerPanel').classList.add('hidden');show('verificationStatus','Zahtjev je nepotpun. Administrator ga prvo mora vratiti na dopunu.','bad');
-  $('verifyBusinessBtn').classList.add('hidden');
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Zahtjev za poslovni račun čeka pregled administratora.','good');
  }else{
-  $('providerPanel').classList.add('hidden');show('verificationStatus','Prethodni zahtjev nije odobren.'+(data.review_note?' Napomena: '+data.review_note:'' )+' Ispravljene podatke možeš poslati kao novi zahtjev.','bad');
-  $('verifyBusinessBtn').classList.remove('hidden');
-  $('verifyBusinessBtn').textContent='Pošalji ispravljene dokumente';
+  $('providerPanel').classList.add('hidden');show('verificationStatus','Poslovni račun nije odobren.'+(data.review_note?' Napomena: '+data.review_note:''),'bad');
  }
  return data;
 }
-$('verifyBusinessBtn').addEventListener('click',async()=>{
- const btn=$('verifyBusinessBtn'),displayName=$('displayName').value.trim(),city=$('city').value.trim(),entityType=$('profileType').value,registryReference=$('registryReference').value.trim(),oib=$('businessOib').value.replace(/\D/g,''),file=$('businessDocument').files[0];
- if(displayName.length<2||city.length<2){show('verificationStatus','Upiši naziv obrta ili tvrtke i mjesto.','bad');return;}
- if(!/^\d{11}$/.test(oib)){show('verificationStatus','OIB mora sadržavati točno 11 znamenki.','bad');return;}
- if(!file){show('verificationStatus','Odaberi dokument o registraciji obrta ili tvrtke.','bad');return;}
- const allowed=['application/pdf','image/jpeg','image/png'];
- if(!allowed.includes(file.type)||file.size>10*1024*1024){show('verificationStatus','Dokument mora biti PDF, JPG ili PNG i ne smije biti veći od 10 MB.','bad');return;}
- btn.disabled=true;show('verificationStatus','Provjeravam postojeći zahtjev…');
- let uploadedPath=null;
- try{
-  const {data:sessionData,error:sessionError}=await db.auth.getSession();
-  if(sessionError)throw sessionError;
-  const session=sessionData?.session;
-  if(!session){show('verificationStatus','Sesija je istekla. Prijavi se ponovno pa pošalji zahtjev.','bad');return;}
-  const {data:existing,error:existingError}=await db.from('business_verifications').select('id,status,oib,document_path').eq('owner_id',session.user.id).order('submitted_at',{ascending:false}).limit(1).maybeSingle();
-  if(existingError)throw existingError;
-  const existingComplete=!!existing&&/^\d{11}$/.test(existing.oib||'')&&!!existing.document_path;
-  if(existing&&existing.status==='approved'){
-   show('verificationStatus',existingComplete?'Poslovni račun je već odobren.':'Administrator mora vratiti nepotpun zahtjev na dopunu prije nove predaje.','bad');
-   return;
-  }
-  if(existing&&existing.status==='pending'&&existingComplete){
-   show('verificationStatus','Potpun zahtjev već čeka pregled administratora. Ne trebaš ga ponovno slati.','good');
-   return;
-  }
-  show('verificationStatus',existing&&existing.status==='pending'?'Dopunjavam postojeći zahtjev…':'Šaljem novi zahtjev…');
-  const {error:profileError}=await db.auth.updateUser({data:{display_name:displayName,profile_type:entityType,city,contact_phone:$('contactPhone').value.trim()}});
-  if(profileError)throw profileError;
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  uploadedPath=session.user.id+'/'+Date.now()+'-'+safeName;
-  const {error:uploadError}=await db.storage.from('business-verification-documents').upload(uploadedPath,file,{upsert:false,contentType:file.type});
-  if(uploadError)throw uploadError;
-  const values={business_name:displayName,entity_type:entityType,city,registry_reference:registryReference||null,oib,document_path:uploadedPath,document_name:file.name,status:'pending',submitted_at:new Date().toISOString(),reviewed_at:null,reviewed_by:null,review_note:null};
-  let saveError=null;
-  if(existing&&existing.status==='pending'){
-   const {error}=await db.from('business_verifications').update(values).eq('id',existing.id).eq('status','pending');
-   saveError=error;
-  }else{
-   const {error}=await db.from('business_verifications').insert({owner_id:session.user.id,...values});
-   saveError=error;
-  }
-  if(saveError)throw saveError;
-  show('verificationStatus',existing&&existing.status==='pending'?'Postojeći zahtjev uspješno je dopunjen i čeka pregled administratora.':'Zahtjev i dokument su poslani. Poslovni račun čeka pregled administratora.','good');
-  $('businessDocument').value='';
-  await refreshBusinessVerification();
-  await loadAdminPanel();
- }catch(err){
-  if(uploadedPath)await db.storage.from('business-verification-documents').remove([uploadedPath]);
-  show('verificationStatus','Dopuna nije spremljena: '+(err.message||'Pokušaj ponovno.'),'bad');
- }finally{btn.disabled=false;}
-});
 
 $('saveProfileBtn').addEventListener('click',async()=>{const btn=$('saveProfileBtn'),displayName=$('displayName').value.trim(),profileType=$('profileType').value,city=$('city').value.trim(),contactPhone=$('contactPhone').value.trim();if(!displayName){show('authStatus','Upiši naziv obrta ili tvrtke.','bad');return;}btn.disabled=true;show('authStatus','Spremam promjene profila…');try{const {data,error}=await db.auth.updateUser({data:{display_name:displayName,profile_type:profileType,city,contact_phone:contactPhone}});if(error)show('authStatus','Promjene nisu spremljene: '+error.message,'bad');else{show('authStatus','Podaci profila uspješno su spremljeni.','good');applySession(data.user?{user:data.user}:null);}}catch(err){show('authStatus','Ne mogu spremiti profil: '+(err.message||'Pokušaj ponovno.'),'bad');}finally{btn.disabled=false;}});
 $('signupBtn').addEventListener('click',async()=>{
@@ -422,11 +350,11 @@ async function loadAdminPanel(){
  panel.classList.remove('hidden');
  await refreshAdminAlertButtonState();
  const root=$('adminRequests');root.innerHTML='<div class="empty">Učitavam zahtjeve…</div>';
- const {data:rows,error}=await db.from('business_verifications').select('id,owner_id,business_name,entity_type,city,registry_reference,oib,document_path,document_name,status,submitted_at,review_note').order('submitted_at',{ascending:false}).limit(100);
+ const {data:rows,error}=await db.from('business_verifications').select('id,owner_id,business_name,entity_type,city,status,submitted_at,review_note').order('submitted_at',{ascending:false}).limit(100);
  if(error){show('adminStatus','Ne mogu učitati zahtjeve: '+error.message,'bad');return;}
  hide('adminStatus');
  if(!rows?.length){root.innerHTML='<div class="empty">Još nema zahtjeva za provjeru.</div>';}
- else {root.innerHTML=(await Promise.all(rows.map(async row=>{let docLink='Dokument nije priložen';if(row.document_path){const {data:signed}=await db.storage.from('business-verification-documents').createSignedUrl(row.document_path,300);docLink=signed?.signedUrl?'<a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener">Otvori dokument ('+esc(row.document_name||'prilog')+')</a>':'Dokument nije moguće otvoriti';}const incomplete=!/^\d{11}$/.test(row.oib||'')||!row.document_path;return '<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status==='approved'&&incomplete?'approved · NEPOTPUN ZAHTJEV':row.status)+'</div><p>OIB: <b>'+esc(row.oib||'nije naveden')+'</b></p><p>Registarski podatak: '+esc(row.registry_reference||'nije naveden')+'</p><p>'+docLink+'</p>'+(incomplete?'<div class="status bad">Nedostaje OIB ili dokument. Ovaj zahtjev ne smije biti odobren niti koristiti za objavu oglasa.</div>':'')+'<p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'&&!incomplete?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':row.status==='pending'?'<div class="muted">Odobravanje zaključano dok se ne prilože obavezni podaci.</div>':row.status==='approved'&&incomplete?'<div class="actions"><button class="btn light" data-review="pending" data-id="'+esc(row.id)+'">Vrati na dopunu</button></div>':'')+'</article>'; }))).join('');}
+ else {root.innerHTML=rows.map(row=>'<article class="listing"><h3>'+esc(row.business_name)+'</h3><div class="listingmeta">'+esc(row.entity_type)+' · '+esc(row.city)+' · '+esc(row.status)+'</div><p class="listingmeta">Zaprimljeno: '+esc(new Date(row.submitted_at).toLocaleString('hr-HR'))+'</p>'+(row.review_note?'<p>Napomena: '+esc(row.review_note)+'</p>':'')+(row.status==='pending'?'<div class="actions"><button class="btn" data-review="approved" data-id="'+esc(row.id)+'">Odobri poslovni račun</button><button class="btn light" data-review="rejected" data-id="'+esc(row.id)+'">Odbij</button></div>':'')+'</article>').join('');}
  const adsRoot=$('adminListings');
  const {data:ads,error:adsError}=await db.from('service_listings').select('id,title,description,city,price_from,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(100);
  if(adsError){adsRoot.innerHTML='<div class="empty">Ne mogu učitati oglase: '+esc(adsError.message)+'</div>';return;}
@@ -436,16 +364,16 @@ async function loadAdminPanel(){
 $('adminRequests').addEventListener('click',async e=>{
  const btn=e.target.closest('[data-review]');if(!btn)return;
  const decision=btn.dataset.review,id=btn.dataset.id;
- if(!['approved','rejected','pending'].includes(decision)||!id)return;
- const question=decision==='approved'?'Potvrđuješ li da si provjerio obrt/tvrtku i želiš odobriti račun?':decision==='pending'?'Vratiti nepotpun zahtjev na dopunu?':'Želiš li odbiti ovaj zahtjev?';
+ if(!['approved','rejected'].includes(decision)||!id)return;
+ const question=decision==='approved'?'Potvrđuješ li da si pregledao poslovne podatke i želiš odobriti račun?':'Želiš li odbiti ovaj zahtjev?';
  if(!confirm(question))return;
  btn.disabled=true;
  const {data:sessionData}=await db.auth.getSession();const session=sessionData?.session;
  if(!session){show('adminStatus','Prijava je istekla. Prijavi se ponovno.','bad');btn.disabled=false;return;}
- const update={status:decision,reviewed_at:decision==='pending'?null:new Date().toISOString(),reviewed_by:decision==='pending'?null:session.user.id,review_note:decision==='pending'?'Nedostaje OIB ili dokument registracije. Potrebna je dopuna.':decision==='rejected'?'Zahtjev nije odobren nakon pregleda.':null};
- const {error}=await db.from('business_verifications').update(update).eq('id',id).in('status',['pending','approved']);
+ const update={status:decision,reviewed_at:new Date().toISOString(),reviewed_by:session.user.id,review_note:decision==='pending'?'Zahtjev vraćen na ponovni pregled.':decision==='rejected'?'Zahtjev nije odobren nakon pregleda.':null};
+ const {error}=await db.from('business_verifications').update(update).eq('id',id).eq('status','pending');
  if(error){show('adminStatus','Odluka nije spremljena: '+error.message,'bad');btn.disabled=false;return;}
- show('adminStatus',decision==='approved'?'Poslovni račun je odobren.':decision==='pending'?'Nepotpuni zahtjev vraćen je na dopunu.':'Zahtjev je odbijen.', 'good');
+ show('adminStatus',decision==='approved'?'Poslovni račun je odobren.':'Zahtjev je odbijen.', 'good');
  await loadAdminPanel();
  await refreshBusinessVerification();
 });
@@ -471,9 +399,9 @@ $('postForm').addEventListener('submit',async e=>{
  try{
   const session=await refreshAuth();
   if(!session||$('profileType').value==='privatna_osoba'){show('postStatus','Ponude mogu objavljivati samo registrirani poslovni računi.','bad');scrollToAccount();return;}
-  const {data:verification,error:verificationError}=await db.from('business_verifications').select('status,oib,document_path').eq('owner_id',session.user.id).eq('status','approved').limit(1).maybeSingle();
+  const {data:verification,error:verificationError}=await db.from('business_verifications').select('status').eq('owner_id',session.user.id).eq('status','approved').limit(1).maybeSingle();
   if(verificationError)throw verificationError;
-  if(!verification||!verification.oib||!verification.document_path){show('postStatus','Za objavu je potreban odobren poslovni račun s upisanim OIB-om i priloženim dokumentom registracije. Dopuni zahtjev ili kontaktiraj administratora.','bad');scrollToAccount();await refreshBusinessVerification();return;}
+  if(!verification){show('postStatus','Za objavu je potreban odobren poslovni račun. Pošalji osnovne podatke računa administratoru na pregled.','bad');scrollToAccount();await refreshBusinessVerification();return;}
   const categoryId=$('postCategory').value;
   if(!categoryId){show('postStatus','Odaberi kategoriju oglasa.','bad');return;}
   const priceText=$('postPrice').value.trim(),priceValue=priceText?Number(priceText.replace(',','.')):null;
