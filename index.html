@@ -177,10 +177,10 @@ async function refreshBusinessVerification(){
  $('profileType').value=data.entity_type||$('profileType').value;syncAccountMode();
  $('city').value=data.city||$('city').value;
  if(data.status==='approved'){
-  show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati ponude.','good');
+  $('verifyBusinessBtn').classList.add('hidden');show('verificationStatus','Poslovni račun je odobren. Sada možeš objavljivati ponude.','good');
   $('providerPanel').classList.remove('hidden');$('postPanel').classList.remove('hidden');await refreshPresence();
  }else if(data.status==='pending'){
-  $('providerPanel').classList.add('hidden');show('verificationStatus','Zahtjev za poslovni račun čeka pregled administratora.','good');
+  $('verifyBusinessBtn').classList.add('hidden');$('providerPanel').classList.add('hidden');show('verificationStatus','Zahtjev za poslovni račun čeka pregled administratora.','good');
  }else{
   $('providerPanel').classList.add('hidden');show('verificationStatus','Poslovni račun nije odobren.'+(data.review_note?' Napomena: '+data.review_note:''),'bad');
  }
