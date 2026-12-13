@@ -690,6 +690,88 @@ document.querySelectorAll('[data-subcontract-action]').forEach(button => {
 });
 </script>
 
+
+<style>
+#sviMusicToggle{position:fixed;right:14px;bottom:16px;z-index:9999;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:11px 15px;background:#123c32;color:#fff;font-weight:800;box-shadow:0 5px 18px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px}
+#sviMusicToggle[aria-pressed="true"]{background:#e5b64f;color:#17231f;border-color:#d6a83f}
+#sviMusicToggle:focus-visible{outline:3px solid #e5b64f;outline-offset:3px}
+</style>
+<button id="sviMusicToggle" type="button" aria-pressed="false" aria-label="Uključi pozadinsku glazbu">♫ Uključi glazbu</button>
+<script>
+(() => {
+  const button = document.getElementById('sviMusicToggle');
+  if (!button) return;
+  let audio = null, timer = null, step = 0, active = false;
+  const beatMs = 720;
+  const melody = [392,440,523.25,440,392,329.63,349.23,392,440,523.25,587.33,523.25,440,392,349.23,329.63];
+  const chords = [
+    [130.81,164.81,196.00],
+    [110.00,130.81,164.81],
+    [87.31,110.00,130.81],
+    [98.00,123.47,146.83]
+  ];
+  function note(freq, start, duration, volume, type) {
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain); gain.connect(audio.destination);
+    osc.start(start); osc.stop(start + duration + 0.03);
+  }
+  function playStep() {
+    if (!active || !audio) return;
+    const now = audio.currentTime + 0.04;
+    const index = step % melody.length;
+    note(melody[index], now, 0.48, 0.035, 'sine');
+    note(melody[index] * 2, now, 0.22, 0.008, 'sine');
+    if (step % 4 === 0) {
+      const chord = chords[Math.floor(step / 4) % chords.length];
+      chord.forEach((freq, i) => note(freq, now, 2.65, 0.012 - i * 0.0015, 'triangle'));
+    }
+    step++;
+  }
+  async function turnOn() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) {
+      button.textContent = 'Glazba nije podržana';
+      button.disabled = true;
+      return;
+    }
+    try {
+      if (!audio) audio = new AudioContext();
+      if (audio.state === 'suspended') await audio.resume();
+      active = true;
+      playStep();
+      timer = window.setInterval(playStep, beatMs);
+      button.textContent = '♫ Isključi glazbu';
+      button.setAttribute('aria-pressed', 'true');
+      button.setAttribute('aria-label', 'Isključi pozadinsku glazbu');
+      try { localStorage.setItem('svi-za-sve-music', 'on'); } catch (_) {}
+    } catch (error) {
+      button.textContent = 'Dodirni za glazbu';
+    }
+  }
+  function turnOff() {
+    active = false;
+    if (timer) window.clearInterval(timer);
+    timer = null;
+    if (audio && audio.state !== 'closed') audio.suspend().catch(() => {});
+    button.textContent = '♫ Uključi glazbu';
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-label', 'Uključi pozadinsku glazbu');
+    try { localStorage.setItem('svi-za-sve-music', 'off'); } catch (_) {}
+  }
+  button.addEventListener('click', () => active ? turnOff() : turnOn());
+  try {
+    if (localStorage.getItem('svi-za-sve-music') === 'on') {
+      button.textContent = '♫ Dodirni za glazbu';
+    }
+  } catch (_) {}
+})();
+</script>
+
 </body>
 <!-- Netlify rebuild trigger; no visual changes. -->
 </html>
