@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svi-za-sve-shell-v8';
+const CACHE_NAME = 'svi-za-sve-shell-v9';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
