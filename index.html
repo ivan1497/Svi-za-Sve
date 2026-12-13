@@ -24,6 +24,10 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 .music-button{position:fixed;right:18px;bottom:18px;z-index:9999;width:54px;height:54px;border:2px solid #e5b64f;border-radius:50%;background:#123c32;color:#fff;font-size:27px;font-weight:900;box-shadow:0 4px 16px rgba(0,0,0,.24);display:flex;align-items:center;justify-content:center}
 .music-button:disabled{opacity:1;cursor:default}
 @media(max-width:720px){.music-button{right:14px;bottom:14px;width:50px;height:50px}}
+
+.extra-fm-button{position:fixed;right:18px;bottom:82px;z-index:9998;border:1px solid #e5b64f;border-radius:999px;background:#fff;color:#123c32;padding:11px 15px;font-weight:850;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.extra-fm-button[aria-pressed="true"]{background:#123c32;color:#fff}
+@media(max-width:720px){.extra-fm-button{right:14px;bottom:76px;padding:10px 13px}}
 </style>
 </head>
 <body>
@@ -734,6 +738,50 @@ document.querySelectorAll('[data-subcontract-action]').forEach(button => {
 
 
 
+
+
+<audio id="extraFmAudio" preload="none" src="https://audio.social3.hr/listen/extra_aac/stream"></audio>
+<button id="extraFmButton" class="extra-fm-button" type="button" aria-pressed="false">▶ Extra FM</button>
+<script>
+(() => {
+  const audio = document.getElementById('extraFmAudio');
+  const button = document.getElementById('extraFmButton');
+  if (!audio || !button) return;
+  button.addEventListener('click', async () => {
+    if (!audio.paused) {
+      audio.pause();
+      button.textContent = '▶ Extra FM';
+      button.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'Učitavam Extra FM…';
+    try {
+      await audio.play();
+      button.textContent = 'Ⅱ Extra FM';
+      button.setAttribute('aria-pressed', 'true');
+    } catch (error) {
+      button.textContent = '▶ Pokušaj ponovno';
+      button.setAttribute('aria-pressed', 'false');
+      console.warn('Extra FM stream nije pokrenut:', error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  audio.addEventListener('pause', () => {
+    button.textContent = '▶ Extra FM';
+    button.setAttribute('aria-pressed', 'false');
+  });
+  audio.addEventListener('playing', () => {
+    button.textContent = 'Ⅱ Extra FM';
+    button.setAttribute('aria-pressed', 'true');
+  });
+  audio.addEventListener('error', () => {
+    button.textContent = '▶ Extra FM (nedostupno)';
+    button.setAttribute('aria-pressed', 'false');
+  });
+})();
+</script>
 
 <button id="musicButton" class="music-button" type="button" disabled title="Pjesma se još postavlja" aria-label="Glazba se još postavlja">♫</button>
 </body>
