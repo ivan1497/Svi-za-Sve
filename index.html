@@ -58,6 +58,7 @@ main{padding:28px 0 56px}.sectionhead{display:flex;align-items:end;justify-conte
 <section id="kategorije">
 <details class="section-details" open><summary><span>Istraži kategorije</span><span class="muted section-hint">Odaberi područje koje te zanima</span></summary><div class="section-content"><div class="grid" id="categoryGrid">
 <div class="category-group-title">🏗️ Građevina, materijali i majstorske usluge</div>
+<button class="cat" data-category-id="1" data-search="Građevina i adaptacije"><span class="emoji">🏠</span><b>Građevina i adaptacije</b><small>Izvođači radova, adaptacije i građevinske usluge</small></button>
 <button class="cat" data-search="Građevinski materijal"><span class="emoji">🧱</span><b>Građevinski materijal</b><small>Materijal, alati i oprema</small></button>
 <button class="cat" data-search="Sirovine za betonare cement agregat pijesak šljunak kameni agregati drobljeni kamen aditivi za beton dodatci cementna roba dobavljači"><span class="emoji">🪨</span><b>Sirovine za betonare</b><small>Ponude cementa, agregata, pijeska, šljunka i dodataka za beton</small></button>
 <button class="cat" data-search="Betonare"><span class="emoji">🏗️</span><b>Betonare</b><small>Beton i dostava</small></button>
@@ -332,7 +333,19 @@ let categories=[];
 function scrollToAccount(){ $('account').scrollIntoView({behavior:'smooth',block:'start'}); }
 $('navAccount').addEventListener('click',scrollToAccount);
 
-$('categoryGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-search]');if(!b)return;e.preventDefault();e.stopPropagation();const title=b.querySelector('b')?.textContent.trim()||'';const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();const wanted=norm(title);const match=categories.find(c=>{const name=c.name??c.title??c.label??c.category_name??'';const n=norm(name);return n===wanted||n.includes(wanted)||wanted.includes(n);});$('searchInput').value='';if(match){$('filterCategory').value=String(match.id);}else{$('filterCategory').value='';$('searchInput').value=title;}searchListings();$('oglasi').scrollIntoView({behavior:'smooth',block:'start'});});
+$('categoryGrid').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-search]');if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ const title=b.querySelector('b')?.textContent.trim()||'';
+ const categoryId=b.dataset.categoryId||'';
+ $('searchInput').value='';
+ $('filterCategory').value=categoryId;
+ if(!categoryId)$('searchInput').value=title;
+ const heading=$('oglasi').querySelector('summary span');
+ if(heading)heading.textContent=title?'Ponude: '+title:'Najnoviji oglasi';
+ searchListings();
+ $('oglasi').scrollIntoView({behavior:'smooth',block:'start'});
+});
 $('tourismSearchBtn').addEventListener('click',()=>{
  const terms=[$('tourismType').value,$('tourismCountry').value,$('tourismRegion').value,$('tourismCity').value].filter(Boolean);
  $('searchInput').value=terms.join(' ');
@@ -396,7 +409,7 @@ async function searchListings(){
 $('searchBtn').addEventListener('click',searchListings);
 $('applyFiltersBtn')?.addEventListener('click',searchListings);
 $('filterCategory')?.addEventListener('change',()=>{searchListings();$('oglasi').scrollIntoView({behavior:'smooth',block:'start'});});
-$('clearFiltersBtn')?.addEventListener('click',()=>{['filterCategory','filterCity','filterMinPrice','filterMaxPrice'].forEach(id=>{const el=$(id);if(el)el.value='';});$('filterSort').value='newest';searchListings();});
+$('clearFiltersBtn')?.addEventListener('click',()=>{['filterCategory','filterCity','filterMinPrice','filterMaxPrice'].forEach(id=>{const el=$(id);if(el)el.value='';});$('searchInput').value='';const heading=$('oglasi').querySelector('summary span');if(heading)heading.textContent='Najnoviji oglasi';$('filterSort').value='newest';searchListings();});
 $('filterCity')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchListings();});
 $('filterMinPrice')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchListings();});
 $('filterMaxPrice')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchListings();});
